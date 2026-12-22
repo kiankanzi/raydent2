@@ -15,6 +15,7 @@ const safeUrl=u=>{u=String(u??'').trim();return/^(https?:\/\/|#\/|\/(?!\/)|mailt
 
 // Every category has its own soft tone, warm from the brand orange or cool from the brand navy. A new category takes the next one, and the admin can change it.
 const TINT=['#fbe5cb','#fdeed9','#dfe9f8','#d5e2f4','#fdeccf','#dbe4f1','#e8edf6','#f7e6d3'],tone=x=>TINT[(x?.c||0)%TINT.length],tint=id=>tone(by(S.cats,id));
+// "busy" keeps the message, with the smile next to it, until the next one comes
 // A type, brand or treatment, with everything the admin can define about it
 const term=(n,i,o={})=>({id:i+1,n,en:'',d:'',over:'',img:0,c:i%TINT.length,on:true,home:true,slug:slugify(n),old:[],st:'',sd:'',slot:'',...o});
 // Which answers of the product finder lead to which product. Taken only from the titles, treatments and descriptions of the old shop.
@@ -83,7 +84,7 @@ const has=p=>p.on&&(p.stock||clinic()?.stock[p.id]);
 const alt=p=>{const c=clinic();if(!c)return;const ok=x=>x?.on&&x.id!==p.id&&(c.stock[x.id]||0)>(S.cart[x.id]||0);const f=P(p.swap);return ok(f)?f:sib(p.id).map(P).find(ok)||S.products.find(x=>x.cat===p.cat&&ok(x))};
 const rates=id=>S.reviews.filter(r=>sib(id).includes(r.pid)&&r.ok&&r.s),avg=id=>{const a=rates(id);return a.length?a.reduce((x,r)=>x+r.s,0)/a.length:0};
 const bought=(uid,pid)=>S.orders.some(o=>o.uid===uid&&o.st!=='back'&&o.lines.some(l=>sib(pid).includes(l.id))),canRate=(u,pid)=>!!u&&(isDoc(u)||bought(u.id,pid));
-let tt;const toast=t=>{$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)};
+let tt;const toast=(t,busy)=>{const e=$('#toast');e.textContent=t;e.classList.toggle('busy',!!busy);clearTimeout(tt);if(!busy)tt=setTimeout(()=>e.textContent='',3500)};
 
 // Addresses: #/page/value/more?filters
 const at=()=>{const[p,q='']=location.hash.replace(/^#\/?/,'').split('?'),[r='home',v='',w='']=p.split('/').filter(Boolean);return{r,v:dec(v),w:dec(w),q:new URLSearchParams(q)}};

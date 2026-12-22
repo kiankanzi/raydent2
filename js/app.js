@@ -22,7 +22,7 @@ const choose=f=>{pick(id=>{sync();f(id);draw()});return false};
 const X={more:()=>{ui.lim+=24},add:v=>{add(v)},less:v=>{if(--S.cart[v]<1)delete S.cart[v]},clear:()=>{S.code=null},swap:v=>{const[a,b]=v.split(':'),l=split().ship.find(x=>x.p.id==a),q=Math.min(l.q,clinic().stock[b]-(S.cart[b]||0));S.cart[a]-=q;if(!S.cart[a])delete S.cart[a];S.cart[b]=(S.cart[b]||0)+q;toast('محصول کلینیک جایگزین شد.')},
  dlg:v=>{ui.dlg=v},close:()=>{ui.dlg=''},drop:(v,b)=>{const m=b.parentElement,o=!m.classList.contains('open');shut();m.classList.toggle('open',o);b.setAttribute('aria-expanded',o);return false},
  unf:v=>{const f=flt(),[k,i]=v.split(':');if(i)f[k]=f[k].filter(x=>x!==i);else f[k]=typeof f[k]==='boolean'?false:'';setF(f)},clearf:()=>{const f=flt();setF({cat:f.cat,brand:[],treat:[],sort:f.sort})},
- shot:v=>{ui.shot=+v},jump:v=>{document.getElementById(v)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return false},
+ shot:v=>{ui.shot=+v},again:()=>{panelBad=false},jump:v=>{document.getElementById(v)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return false},
  ...QX,...SX,...HX,
  otpback:()=>{ui.otp=null},logout:()=>{S.me=null;go('#/')},tab:v=>go('#/admin/'+v),
  bankok:()=>place(),bankno:()=>{ui.bank=null;toast('پرداخت انجام نشد. سبد شما محفوظ است.');go('#/cart')},
@@ -94,7 +94,7 @@ const Ch={...SC,wy:e=>setWay(e),wt:e=>{const[i,j,k]=e.dataset.v.split(':'),w=by(
  as:e=>X.as(e.value),use:e=>{S.use=e.checked},survey:e=>{S.set.survey=e.checked},qin:e=>{S.quiz.off[e.dataset.v]=!e.checked},role:e=>{const u=U(e.dataset.v),[r,c]=e.value.split(':');u.role=r;if(c)u.clinic=+c;else delete u.clinic},
  min:e=>{const p=P(e.dataset.v);if(e.value==='')delete p.min;else p.min=num(e.value)},aq:e=>{const{q}=at(),b=location.hash.split('?')[0];e.value.trim()?q.set('q',e.value.trim()):q.delete('q');history.replaceState(null,'',b+(q.size?'?'+q:''))},pe:()=>{},alt:e=>{M(e.dataset.v).alt=e.value.trim()},tx:e=>{const[k,id]=e.dataset.v.split(':'),n=e.value.trim();if(!n)return;if(S[k].some(x=>x.id!=id&&norm(x.n)===norm(n)))return toast('این نام از قبل هست.');by(S[k],id).n=n},
  mn:e=>{const[l,i]=mAt(e.dataset.v);l[i].n=e.value.trim()},ml:e=>{const[l,i]=mAt(e.dataset.v);l[i].to=e.value},mu:e=>{const[l,i]=mAt(e.dataset.v);if(!safeUrl(e.value))toast('نشانی باید با https:// یا #/ شروع شود.');l[i].to='url:'+e.value.trim()},
- up:e=>{toast('در حال تبدیل عکس‌ها…');upload(e.files).then(l=>{sync();draw();if(l.length)toast(fa(l.length)+' عکس تبدیل و اضافه شد.')});return false}};
+ up:e=>{const d=e.closest('.drop');d?.classList.add('busy');toast('در حال تبدیل عکس‌ها…',true);upload(e.files).then(l=>{sync();draw();if(l.length)toast(fa(l.length)+' عکس تبدیل و اضافه شد.')});return false}};
 
 // ---- Header menu
 // A hidden or still empty type, treatment or brand stays out of the menu until it has something to show
@@ -107,7 +107,7 @@ const bigNav=()=>tree().map(({m,l,kids})=>kids.length?`<div class="mi">${l?`${aT
 const smallNav=()=>tree().map(({m,l,kids})=>kids.length?`<details><summary>${esc(m.n||l?.n)}${svg(I.down,20)}</summary>${l?`<a href="${esc(l.h)}"${out(l.h)}>همهٔ ${esc(m.n||l.n)}</a>`:''}${kids.map(k=>aTag(k.l,k.n)).join('')}</details>`:aTag(l,m.n)).join('');
 const TITLE={code:'کد کلینیک',login:'ورود',survey:'فرم انتخاب محصول',cart:'سبد خرید',bank:'پرداخت',done:'سفارش ثبت شد',account:'حساب من',partner:'پنل کلینیک',admin:'پنل مدیریت',write:'ویرایش مقاله'};
 // The panels are downloaded only by the people who open them
-let panelJs=null;const lazy=r=>(r==='admin'||r==='partner')&&typeof A==='undefined',getPanel=()=>panelJs||(panelJs=new Promise(ok=>{const s=document.createElement('script');s.src='js/admin.js';s.onload=ok;s.onerror=()=>{panelJs=null;s.remove();toast('پنل باز نشد. اینترنت را بررسی کنید و صفحه را دوباره باز کنید.')};document.head.append(s)}));
+let panelJs=null,panelBad=false;const lazy=r=>(r==='admin'||r==='partner')&&typeof A==='undefined',getPanel=()=>panelJs||(panelJs=new Promise(ok=>{const s=document.createElement('script');s.src='js/admin.js';s.onload=ok;s.onerror=()=>{panelJs=null;panelBad=true;s.remove();draw()};document.head.append(s)}));
 
 let last='';const isShop=r=>Object.values(WAY).includes(r);
 // After a side sheet closes, the focus goes back to the button that opened it
@@ -118,11 +118,11 @@ function draw(){const{r,v,w,q}=at(),u=me();
  if(r==='c'){setCode(v);save();history.replaceState(null,'','#/');return draw()}
  const here=location.hash.split('?')[0];if(here!==last){ui.shot=0;ui.lim=24;if(r!=='a')ui.prev=0;if(!(r==='admin'&&v==='products'&&w)&&ui.pe){const p=P(ui.pe.id);if(!p||Object.keys(p).every(k=>['stock','min'].includes(k)||JSON.stringify(p[k])===JSON.stringify(ui.pe[k])))ui.pe=null}last=here}if(ui.te&&!(r==='admin'&&v==='tax'&&w===ui.te.key))ui.te=null;
  S.arts.forEach(a=>{if(a.state==='pub'&&a.wip&&!(r==='write'&&v==a.id)&&!changed(a))delete a.wip});
- const f=document.activeElement,k=f?.id&&f.closest('#app')?'#'+CSS.escape(f.id):f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v||'')}"]`:'',keep=[...document.querySelectorAll('[data-keep]')].map(e=>[e.dataset.keep,e.scrollTop,e.scrollLeft]),shown=$('dialog.dlg[open]')?.id||'';if(lazy(r))getPanel().then(()=>{if(lazy(at().r))return;draw()});
+ const f=document.activeElement,k=f?.id&&f.closest('#app')?'#'+CSS.escape(f.id):f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v||'')}"]`:'',keep=[...document.querySelectorAll('[data-keep]')].map(e=>[e.dataset.keep,e.scrollTop,e.scrollLeft]),shown=$('dialog.dlg[open]')?.id||'';if(lazy(r)&&!panelBad)getPanel().then(()=>{if(lazy(at().r))return;draw()});
  const n=cartN(),tab=(h,x,i,t)=>`<a href="#/${h}" ${x===r||(x==='shop'&&isShop(r))?'aria-current="page"':''}>${svg(I[i])}${i==='bag'&&n?`<i>${fa(n)}</i>`:''}<span>${t}</span></a>`,ac=u?'account':'login',c=clinic(),work=['admin','partner','write'].includes(r);
  head(TITLE[r]||'','');
  $('#app').innerHTML=`<a class="skip" href="#main">رفتن به محتوای صفحه</a><header><div class="w top"><button class="ico mm" data-a="dlg" data-v="menu" aria-label="منو">${svg(I.menu)}</button><a href="#/" class="logo"><img src="images/logo.webp" alt="رایدنت، صفحهٔ اصلی" width="150" height="33"></a><form data-f="search" role="search">${svg(I.find,20)}<input name="q" id="q" type="search" placeholder="دنبال چه محصولی هستید؟" aria-label="جستجوی محصول" value="${isShop(r)?esc(q.get('q')):''}"></form><a class="ut cl" href="#/code">کد کلینیک</a><a class="ut" href="#/${ac}">${svg(I.user)}${u?'حساب من':'ورود'}</a><a class="b bag" href="#/cart" aria-label="سبد خرید، ${fa(n)} عدد">${svg(I.bag,22)}<span>سبد خرید</span>${n?`<i>${fa(n)}</i>`:''}</a></div><nav class="w" aria-label="منوی سایت">${bigNav()}</nav></header>
-<main id="main" tabindex="-1">${c&&r!=='home'&&!work?`<p class="w"><span class="strip">${svg(I.pin,20)}خرید از ${esc(c.n)}، کد <b dir="ltr">${esc(S.code)}</b></span></p>`:''}${lazy(r)?'<section class="w sec"><h1 class="vh">پنل</h1><p role="status">در حال باز کردن پنل…</p></section>':(Object.hasOwn(V,r)?V[r]:V.home)(v,w)}</main>
+<main id="main" tabindex="-1">${c&&r!=='home'&&!work?`<p class="w"><span class="strip">${svg(I.pin,20)}خرید از ${esc(c.n)}، کد <b dir="ltr">${esc(S.code)}</b></span></p>`:''}${lazy(r)?`<section class="w sec"><h1 class="vh">پنل</h1>${panelBad?'<div class="empty" role="alert"><h2>پنل باز نشد</h2><p>اینترنت را بررسی کنید.</p><button data-a="again">دوباره امتحان کن</button></div>':wait('در حال باز کردن پنل…')}</section>`:(Object.hasOwn(V,r)?V[r]:V.home)(v,w)}</main>
 <footer><div class="w ft"><div><img src="images/logo-light.webp" alt="رایدنت" width="150" height="33" loading="lazy"><p>فروشگاه بهداشت دهان و دندان</p></div><div><h2>فروشگاه</h2>${vis('cats').filter(c=>count('cats',c.id)).map(c=>`<a href="${catUrl(c)}">${esc(c.n)}</a>`).join('')}</div><div><h2>رایدنت</h2><a href="#/${ac}">${u?'حساب من':'ورود'}</a><a href="#/articles">مقاله‌ها</a>${S.set.survey?`<a href="#/survey">${esc(S.set.bb)}</a>`:''}<a href="#/code">کد کلینیک</a></div><div class="seal">جای نشان اینماد</div></div><p class="w fine">نسخهٔ آزمایشی. سفارش و پرداخت واقعی انجام نمی‌شود.</p></footer>
 <nav class="tabbar" aria-label="منوی اصلی">${tab('','home','home','خانه')}${tab('shop','shop','grid','محصولات')}${tab('articles','articles','news','مقاله‌ها')}${tab('cart','cart','bag','سبد')}${tab(ac,ac,'user',u?'حساب':'ورود')}</nav>${ui.dlg==='menu'?dlg('menu','منو',`<nav class="mnav">${smallNav()}</nav>`):''}`;
  document.body.classList.toggle('buying',!!$('.stick'));document.body.classList.toggle('work',work);
@@ -130,7 +130,11 @@ function draw(){const{r,v,w,q}=at(),u=me();
  const d=$('#app dialog.dlg');if(d){if(shown===d.id)d.classList.add('still');d.showModal()}else{ui.dlg='';if(shown)opener(shown)}
  keep.forEach(([k,t,l])=>{const e=$(`[data-keep="${k}"]`);if(e){e.scrollTop=t;e.scrollLeft=l}});
  const tb=$('.adm .tabs'),tn=tb?.querySelector('.on');if(tn&&tb.scrollWidth>tb.clientWidth){const x=tb.getBoundingClientRect(),y=tn.getBoundingClientRect();tb.scrollLeft+=y.left+y.width/2-x.left-x.width/2}
- if(k)($(k)||(f.dataset.a==='add'&&$(`[data-a="add"][data-v="${f.dataset.v}"]`)))?.focus?.({preventScroll:true});qAfter(r==='survey');rails();ringMap();bump(n);last=location.hash.split('?')[0];save()}
+ if(k)($(k)||(f.dataset.a==='add'&&$(`[data-a="add"][data-v="${f.dataset.v}"]`)))?.focus?.({preventScroll:true});qAfter(r==='survey');rails();spy();slow();ringMap();bump(n);last=location.hash.split('?')[0];save()}
+
+// Reading an article: the contents list marks the part that is on the screen
+let eye;const spy=()=>{eye?.disconnect();const b=[...document.querySelectorAll('.toc button')],h=b.map(x=>document.getElementById(x.dataset.v));if(!b.length)return;
+ eye=new IntersectionObserver(()=>{const n=h.findLastIndex(x=>x&&x.getBoundingClientRect().top<innerHeight*.35);b.forEach((x,i)=>i===n?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'))},{rootMargin:'0px 0px -65% 0px'});h.forEach(x=>x&&eye.observe(x))};
 
 // While the pointer is down, wait with redrawing. Otherwise leaving a field to press a button would swallow the click.
 let down=false,late=false;const calm=()=>{down=false;if(late)setTimeout(()=>{if(late){late=false;sync();draw()}},0)};
@@ -163,4 +167,4 @@ addEventListener('hashchange',()=>{sync();ui.dlg='';const from=seen,to=location.
  if(same||quiz||!soft())return f();
  const a=pid(to)?tileOf(pid(to)):$('.shot>.tile');if(a)a.style.viewTransitionName='photo';
  const t=document.startViewTransition(()=>{f();const b=pid(to)?$('.shot>.tile'):tileOf(pid(from));if(a&&b)b.style.viewTransitionName='photo'});t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>document.querySelectorAll('.tile').forEach(x=>x.style.viewTransitionName=''))});
-draw();loadMedia().then(n=>{if(n)draw()});
+draw();loadMedia().then(n=>{if(n||$('.noimg.load'))draw()});

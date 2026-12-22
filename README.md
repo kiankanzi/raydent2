@@ -86,7 +86,15 @@ Navy `#1C2D47` and orange `#E48F09` with charcoal text `#2B2F36`, all set at the
 - **Navy**: moving forward everywhere else
 - **Outline**: the alternative choice
 
+Products always stand on one light neutral (`--tile` in `style.css`). The colour of a product type is used only for its round picture and the top of its own page.
+
 Motion follows what a person does and is switched off for visitors who ask their device for less motion.
+
+## Waiting
+
+Wherever people have to wait, the smile of the logo fills slowly. It appears only after a short moment, so a fast page never flickers. It covers the first opening of the site, the panels, product and article photos, maps, "my location" and photo uploads.
+
+In the code: `wait('text')` for a whole page or panel, the class `busy` on a button or an upload, and `toast('text',true)` for a message that stays until the next one. The real shop should use the same three while it waits for the server, the SMS code and the bank.
 
 ## Security headers
 

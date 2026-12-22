@@ -72,7 +72,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)
  if(!$('#ed'))return;if(e.target.matches('#ed img')){imgNow=e.target;$('#abar').hidden=false;$('#aalt').value=imgNow.alt;$('#aalt').focus()}else if(!e.target.closest('#abar'))$('#abar').hidden=true;if(e.target.closest('#ed a'))e.preventDefault()});
 document.addEventListener('input',e=>{if(e.target.id==='aalt'&&imgNow)imgNow.alt=e.target.value;if(e.target.closest('form[data-sync=art]')&&e.target.id!=='lurl')touched()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.ec;if(k==='lk'){$('#lurl').value=e.target.value}if(k==='prod'&&e.target.value){back();ex('insertHTML',`<div data-p="${+e.target.value}" contenteditable="false">محصول: ${esc(P(e.target.value).n)}</div><p><br></p>`);e.target.value='';touched()}});
-const files=async l=>{for(const id of await upload([...l].filter(f=>f.type.startsWith('image/'))))putImg(id)};
+const files=async l=>{l=[...l].filter(f=>f.type.startsWith('image/'));if(!l.length)return;toast('در حال تبدیل عکس‌ها…',true);const ids=await upload(l);ids.forEach(putImg);if(ids.length)toast(fa(ids.length)+' عکس اضافه شد.')};
 document.addEventListener('paste',e=>{if(!e.target.closest?.('#ed'))return;e.preventDefault();const d=e.clipboardData;if(d.files.length)return files(d.files);const h=d.getData('text/html');ex('insertHTML',h?clean(h):d.getData('text/plain').split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join(''));touched()});
 document.addEventListener('dragover',e=>{if(e.target.closest?.('#ed'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(e.target.closest?.('#ed')&&e.dataTransfer.files.length){e.preventDefault();files(e.dataTransfer.files)}});
