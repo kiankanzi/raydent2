@@ -1,0 +1,6 @@
+// Serves the site with the same security headers as vercel.json. Run: node tests/serve.js [port]
+const http=require('http'),fs=require('fs'),zlib=require('zlib'),path=require('path'),D=path.resolve(__dirname,'..'),RULES=JSON.parse(fs.readFileSync(D+'/vercel.json','utf8')).headers.map(x=>[new RegExp('^'+x.source+'$'),x.headers]);
+const TYPE={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',woff2:'font/woff2',png:'image/png',json:'application/json'};
+module.exports=port=>new Promise(ok=>{const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(D,u==='/'?'index.html':u);if(!f.startsWith(D+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}
+ const x=f.split('.').pop();r.setHeader('content-type',TYPE[x]||'application/octet-stream');RULES.forEach(([m,h])=>{if(m.test(u))h.forEach(y=>r.setHeader(y.key,y.value))});let b=fs.readFileSync(f);if(/^(html|css|js|svg|json)$/.test(x)&&/gzip/.test(q.headers['accept-encoding']||'')){b=zlib.gzipSync(b);r.setHeader('content-encoding','gzip')}r.end(b)}).listen(port,()=>ok(s))});
+if(require.main===module)module.exports(+process.argv[2]||8000).then(()=>console.log('http://localhost:'+(+process.argv[2]||8000)));

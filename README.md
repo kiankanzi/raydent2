@@ -6,10 +6,10 @@ Clickable prototype of the Raydent (raydent.ir) dental hygiene shop, in Persian.
 
 ## Run it
 
-There is no build step. Serve the folder with any static server:
+There is no build step. Any static server works. This one also sends the security headers:
 
 ```bash
-python3 -m http.server 8000
+node tests/serve.js 8000
 ```
 
 On Vercel, import the repository with the framework preset **Other**, no build command, and the root folder as output.
@@ -21,15 +21,19 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 - `js/products.js`: the products of the current shop, converted from its export: name, type, treatment, brand, price in toman, stock, description and photos, plus the groups of sizes and colours
 - `js/data.js`: sample clinics, people and articles, types, treatments and brands, option groups, prices and clinic rules, addresses, and which answers of the product finder lead to which product (`FITS`)
 - `js/media.js`: image upload, WebP conversion and responsive image tags
+- `js/ship.js`: cities, distances, shipping prices, the address window and the maps
 - `js/stock.js`: inventory. Every stock change goes through `mv()`, which logs it and uses the batch that expires first
 - `js/shop.js`: the pages customers see, including filters, reviews and articles
 - `js/quiz.js`: the product finder: questions, rules, dentist notices and its screens
+- `js/home.js`: the home page and its parts
 - `js/editor.js`: article editor, HTML clean-up, SEO checks and page metadata
-- `js/admin.js`: admin and clinic panels
+- `js/admin.js`: admin and clinic panels, downloaded only by people who open them
 - `js/app.js`: header menu, page drawing and what each button and form does
 - `fonts/`: IRANYekanWeb, a commercial typeface. Its licence comes from fontiran.com and does not cover reuse by others
+- `lib/`: [Leaflet](https://leafletjs.com) (BSD-2-Clause) and Neshan's version of it (ISC), downloaded only when a map opens
 - `images/`: AI-generated photos for the hero, categories and articles
 - `tests/flow.js`: end-to-end check of the main flows (needs `npm i --no-save playwright`)
+- `tests/serve.js`: serves the site with the headers of `vercel.json`
 
 ## Products from the old shop
 
@@ -54,15 +58,39 @@ At most six questions, one per screen, with one tap each. A question is only ask
 - The notices to see a dentist follow the NHS pages on [toothache](https://www.nhs.uk/symptoms/toothache/), [gum disease](https://www.nhs.uk/conditions/gum-disease/), [mouth ulcers](https://www.nhs.uk/conditions/mouth-ulcers/) and [children's teeth](https://www.nhs.uk/live-well/healthy-teeth-and-gums/taking-care-of-childrens-teeth/). Soft bristles and "the best tool is the one you use every day" follow the [ADA](https://www.ada.org/resources/ada-library/oral-health-topics/home-care).
 - **A dentist must approve the rules and texts before the real shop opens.**
 
+## Shipping
+
+The price depends on how far the customer is. The admin panel (ارسال) has everything the owner can change, and every change is saved at once:
+
+- **Where parcels leave from**, chosen on the map. Rings show how far each method goes.
+- **Methods**: any number, each with its own distance steps and prices, a price per kilometre beyond the last step, a price per extra kilo, a free-shipping amount, a minimum order, the provinces it serves, and whether the carrier is paid on delivery.
+- **A tester** that shows what each method would cost for any city, amount and weight.
+
+The three methods in the prototype and their prices are **samples**, and so is the origin (the centre of Tehran).
+
+Customers pick a point on the map, use their own location, or choose one of 138 cities. Signed-in customers keep several addresses. The price is worked out again when the order is placed. Distance is the straight line multiplied by a road factor (1.3 at first). Products have no weight yet, so each counts as 200 g until a weight is entered.
+
+**Map provider**: OpenStreetMap for this prototype. For the real shop choose Neshan (نشان) in the admin panel and enter a *web* key made at platform.neshan.org, limited to your own domain, because a web key is visible in the browser. Service keys, such as those for road distances, belong on the server and never in this code. If the map cannot load, choosing a city still works.
+
+Coordinates of the cities come from [Wikidata](https://www.wikidata.org) (CC0).
+
+## Home page
+
+The admin panel (صفحهٔ اصلی) edits the top of the page, changes the order, titles and visibility of every part, adds rows of products (by type, treatment, brand, need, price or by hand) and edits the questions. Best sellers, ratings and discounts appear by themselves once there is real data. Sold-out products are left out.
+
 ## Colours
 
-Pastel backgrounds with dark text. Lilac leads, mint supports, and each category has its own pastel, used for its circle, page band and product tiles (change it in the admin panel).
+Navy `#1C2D47` and orange `#E48F09` with charcoal text `#2B2F36`, all set at the top of `style.css`. White on this orange is too faint to read (2.5:1), so orange buttons carry navy text (5.4:1) and orange text on white uses a deeper shade, `#94570A`.
 
-Buttons:
-
-- **Apricot**: adding to the cart and paying, plus the one main button in the hero
-- **Teal**: moving forward everywhere else
+- **Orange**: adding to the cart and paying, plus the one main button in the hero
+- **Navy**: moving forward everywhere else
 - **Outline**: the alternative choice
+
+Motion follows what a person does and is switched off for visitors who ask their device for less motion.
+
+## Security headers
+
+`vercel.json` limits where scripts, images and connections may come from. A new outside service has to be added there first. When the shop moves to its Iranian host, the same headers go into that server's configuration.
 
 ## Images
 
