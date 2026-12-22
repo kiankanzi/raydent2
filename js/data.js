@@ -1,6 +1,6 @@
 'use strict';
 // Prototype only: all data lives in this browser. No SMS, payment or server.
-const KEY='raydent-flow-6',$=s=>document.querySelector(s);
+const KEY='raydent-flow-7',$=s=>document.querySelector(s);
 const fa=n=>Math.round(+n||0).toLocaleString('fa-IR'),fa1=n=>(+n||0).toLocaleString('fa-IR',{maximumFractionDigits:1}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const en=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim(),num=s=>Math.max(0,Math.round(+en(s).replace(/[^\d.]/g,'')||0));
 const norm=s=>String(s??'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\s]+/g,' ').trim().toLowerCase();
@@ -14,33 +14,43 @@ const slugify=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').
 const safeUrl=u=>{u=String(u??'').trim();return/^(https?:\/\/|#\/|\/(?!\/)|mailto:|tel:)/i.test(u)?u:''};
 
 // Every category has its own pastel. A new category takes the next one, and the admin can change it.
-const TINT=['#ffe3d0','#d2f1e4','#e0f2d4','#d6ecfa','#fdf0c2','#fddfe4','#e8e1fb','#cfeff0'],tint=id=>TINT[(by(S.cats,id)?.c||0)%TINT.length];
+const TINT=['#ffe3d0','#d2f1e4','#e0f2d4','#d6ecfa','#fdf0c2','#fddfe4','#e8e1fb','#cfeff0'],tone=x=>TINT[(x?.c||0)%TINT.length],tint=id=>tone(by(S.cats,id));
+// A type, brand or treatment, with everything the admin can define about it
+const term=(n,i,o={})=>({id:i+1,n,en:'',d:'',over:'',img:0,c:i%TINT.length,on:true,home:true,slug:slugify(n),old:[],st:'',sd:'',...o});
 // Clinics, people, codes and articles are still samples. Products come from js/products.js.
 const seed=()=>{const D=864e5,now=Date.now(),B='<p>',E='</p>';return{me:null,code:null,cart:{},use:true,n:1001,
 set:{survey:true,ship:45000,low:0,bt:'محصول مناسب خودتان را پیدا کنید',bd:'به چند پرسش کوتاه جواب بدهید و فهرست پیشنهادی بگیرید.',bb:'تکمیل فرم'},
-cats:['مسواک','خمیردندان','نخ دندان','دهان‌شویه','خلال دندان','مسواک کودک','لوازم جانبی و مراقبتی','واترفلاس'].map((n,i)=>({id:i+1,n,d:'',img:i+1,c:i})),
-brands:BRANDS.map((n,i)=>({id:i+1,n})),
-treats:['ایمپلنت','ارتودنسی','مراقبت از لثه','سفید کردن دندان','دندان حساس'].map((n,i)=>({id:i+1,n})),
-media:[...[['brush','مسواک',[160,320,640]],['paste','خمیردندان'],['floss','نخ دندان'],['rinse','دهان‌شویه'],['picks','خلال دندان'],['kids','مسواک کودک'],['care','لوازم جانبی'],['water','واترفلاس']].map(([f,n,ws],i)=>({id:i+1,n:'دستهٔ '+n,alt:'',w:640,h:640,ws:ws||[160,320],src:'images/cat/'+f})),
+cats:CATS.map((n,i)=>term(n,i,{img:[5,4,1,14,2,3,8,7][i],c:[4,3,0,5,1,2,7,6][i]})),
+// The last four brands have products but are not in the owner's own list, so they are in the filters only
+brands:BRANDS.map((n,i)=>term(n,i,{home:i<16})),
+treats:TREATS.map((n,i)=>term(n,i,{img:[6,13,0,0,0,0][i],c:[5,3,1,6,4,0][i]})),
+groups:structuredClone(GROUPS),
+media:[...[['brush','مسواک',[160,320,640]],['paste','خمیر دندان'],['floss','نخ دندان'],['rinse','دهانشویه'],['picks','خلال دندان'],['kids','اطفال'],['care','لوازم جانبی'],['water','واتر فلاسر']].map(([f,n,ws],i)=>({id:i+1,n:'نوع محصول، '+n,alt:'',w:640,h:640,ws:ws||[160,320],src:'images/cat/'+f})),
 {id:10,n:'تصویر صفحهٔ اصلی',alt:'خمیردندان، مسواک، نخ دندان و دهان‌شویه روی سکوهای رنگ ملایم',w:1152,h:734,ws:[640,1152],src:'images/hero'},{id:11,n:'بستهٔ کلینیک',alt:'پاکت سفید با مسواک و خمیردندان',w:1152,h:864,ws:[640,1152],src:'images/clinic'},{id:12,n:'مسواک بین‌دندانی',alt:'سه مسواک بین‌دندانی',w:640,h:640,ws:[320,640],src:'images/articles/interdental'},{id:13,n:'مسواک ارتودنسی',alt:'مسواک ارتودنسی آبی',w:640,h:640,ws:[320,640],src:'images/articles/ortho'},
+{id:14,n:'نوع محصول، مسواک برقی',alt:'',w:640,h:640,ws:[160,320],src:'images/cat/electric'},
 ...PHOTOS.map((u,i)=>({id:101+i,n:REAL.find(p=>p.imgs.includes(101+i))?.n||'',alt:'',url:OLD+u}))],
 // Fields the old shop did not have start empty: buying price, discount, doctor, weight and size, related products, Google texts
-products:REAL.map(p=>({...structuredClone(p),sale:0,cost:0,need:[...(p.treats.includes(5)?['sens']:[]),...(p.treats.includes(3)?['gum']:[]),...(p.treats.includes(2)?['ortho']:[]),...(p.cat===6?['kid']:[]),...(p.cat<5&&!p.treats.length?['daily']:[])],doc:0,rel:[],st:'',sd:'',on:true,swap:0})),
+products:REAL.map(p=>({...structuredClone(p),sale:0,cost:0,need:[...(p.treats.includes(6)?['sens']:[]),...(p.treats.includes(3)?['gum']:[]),...(p.treats.includes(2)?['ortho']:[]),...(p.treats.includes(1)?['kid']:[]),...([2,3,5,6].includes(p.cat)&&!p.treats.length?['daily']:[])],doc:0,rel:[],st:'',sd:'',on:true,swap:0})),
 clinics:[{id:1,n:'کلینیک نیک',stock:{35:4,34:5,29:5,57:6,27:4},debt:0},{id:2,n:'کلینیک مهر',stock:{33:5,26:4},debt:0}],
-codes:[{code:'NIK10',clinic:1,on:true,rules:[{scope:'all',target:'',disc:10,type:'sale',share:10},{scope:'cat',target:4,disc:5,type:'sale',share:8}]},{code:'MEHR',clinic:2,on:true,rules:[{scope:'all',target:'',disc:0,type:'sale',share:5}]}],
+codes:[{code:'NIK10',clinic:1,on:true,rules:[{scope:'all',target:'',disc:10,type:'sale',share:10},{scope:'cat',target:2,disc:5,type:'sale',share:8}]},{code:'MEHR',clinic:2,on:true,rules:[{scope:'all',target:'',disc:0,type:'sale',share:5}]}],
 users:[{id:1,n:'مدیر رایدنت',ph:'09120000001',role:'admin',log:[]},{id:2,n:'مسئول کلینیک نیک',ph:'09120000002',role:'partner',clinic:1,log:[]},{id:3,n:'دکتر آزمایشی',ph:'09120000003',role:'customer',doc:{no:'00000',ok:false},log:[]},{id:4,n:'مشتری آزمایشی',ph:'09120000004',role:'customer',log:[{t:'شارژ اولیهٔ آزمایشی',a:200000}]},{id:5,n:'دکتر نمونه',ph:'09120000005',role:'customer',doc:{no:'11111',ok:true},log:[]}],
 orders:[],payouts:[],results:[],
 reviews:[],
-menu:[{n:'محصولات',to:'page:shop',on:true,kids:[1,2,3,4,5,6,7,8].map(i=>({n:'',to:'cat:'+i,on:true}))},{n:'بر اساس درمان',to:'page:shop',on:true,kids:[1,2,3,4,5].map(i=>({n:'',to:'treat:'+i,on:true}))},{n:'برندها',to:'page:shop',on:true,kids:[1,2,3,4,5,6,7,8].map(i=>({n:'',to:'brand:'+i,on:true}))},{n:'',to:'cat:1',on:true,kids:[]},{n:'',to:'cat:2',on:true,kids:[]},{n:'',to:'cat:3',on:true,kids:[]},{n:'مقاله‌ها',to:'page:articles',on:true,kids:[]}],
+menu:[{n:'',to:'page:shop',on:true,kids:[]},{n:'بر اساس نوع',to:'none:',on:true,kids:[1,2,3,4,5,6,7].map(i=>({n:'',to:'cat:'+i,on:true}))},{n:'بر اساس درمان',to:'none:',on:true,kids:TREATS.map((_,i)=>({n:'',to:'treat:'+(i+1),on:true}))},{n:'بر اساس برند',to:'none:',on:true,kids:BRANDS.slice(0,16).map((_,i)=>({n:'',to:'brand:'+(i+1),on:true}))},{n:'',to:'cat:8',on:true,kids:[]},{n:'مقاله‌ها',to:'page:articles',on:true,kids:[]}],
 arts:[{t:'نخ دندان یا مسواک بین‌دندانی؟',ex:'هر دو برای تمیز کردن فاصلهٔ بین دندان‌ها هستند. اندازهٔ فاصله مشخص می‌کند کدام راحت‌تر است.',cover:12,by:5,kw:'مسواک بین‌دندانی',treats:[2,3],prods:[13,14],body:B+'مسواک معمولی به سطح بین دندان‌ها خوب نمی‌رسد. برای این قسمت نخ دندان یا مسواک بین‌دندانی لازم است.'+E+'<h2>چه زمانی نخ دندان؟</h2>'+B+'وقتی دندان‌ها نزدیک به هم هستند، نخ دندان راحت‌تر عبور می‌کند.'+E+'<h2>چه زمانی مسواک بین‌دندانی؟</h2>'+B+'وقتی فاصلهٔ بین دندان‌ها بیشتر است یا سیم ارتودنسی دارید، مسواک بین‌دندانی گزینهٔ راحت‌تری است. اندازهٔ مناسب را از دندان‌پزشک بپرسید.'+E+'<div data-p="14"></div>'},{t:'مراقبت از دندان‌ها در دورهٔ ارتودنسی',ex:'چند عادت ساده برای تمیز نگه داشتن اطراف براکت و سیم.',cover:13,by:5,kw:'ارتودنسی',treats:[2],prods:[27,14],body:B+'در دورهٔ ارتودنسی، غذا بیشتر اطراف براکت و سیم می‌ماند و تمیز کردن آن زمان بیشتری می‌خواهد.'+E+'<h2>بعد از هر وعده</h2><ul><li>دهان را با آب بشویید.</li><li>بالا و پایین براکت‌ها را مسواک بزنید.</li><li>زیر سیم را با مسواک بین‌دندانی تمیز کنید.</li></ul><h2>چه زمانی با ارتودنتیست تماس بگیرید؟</h2>'+B+'اگر براکت جدا شد یا سیم لثه را زخم کرد، منتظر نوبت بعدی نمانید.'+E},{t:'چه زمانی مسواک را عوض کنیم؟',ex:'نشانه‌های ساده‌ای که می‌گویند وقت خرید مسواک تازه رسیده است.',cover:1,by:5,kw:'مسواک',treats:[],prods:[35,45],body:B+'مسواک را معمولاً هر سه تا چهار ماه عوض می‌کنند. اگر موها زودتر باز یا خم شدند، منتظر این زمان نمانید.'+E+'<h2>نشانه‌های تعویض</h2><ul><li>موها به بیرون خم شده‌اند.</li><li>رنگ یا بوی مسواک تغییر کرده است.</li></ul><h2>نگهداری مسواک</h2>'+B+'بعد از هر بار استفاده آن را بشویید و ایستاده نگه دارید تا خشک شود.'+E}].map((a,i)=>({id:i+1,...a,slug:slugify(a.t),st:'',sd:a.ex,rev:0,noindex:false,state:'pub',at:now-(i+3)*D,up:now-(i+3)*D,old:[]}))}};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch{S=seed()}
-let ui={otp:null,sv:[],res:0,treat:'',dlg:'',pe:null,shot:0,lim:24};
+let ui={otp:null,sv:[],res:0,treat:'',dlg:'',pe:null,te:null,shot:0,lim:24};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('حافظهٔ مرورگر پر است. تغییر آخر ذخیره نشد.')}};
 const by=(l,id)=>l.find(x=>x.id==id),nid=l=>Math.max(0,...l.map(x=>x.id))+1;
 const P=id=>by(S.products,id),U=id=>by(S.users,id),C=id=>by(S.clinics,id),me=()=>U(S.me),live=()=>S.products.filter(p=>p.on);
 const isDoc=u=>!!u?.doc?.ok,docs=()=>S.users.filter(isDoc);
 const bal=u=>u.log.reduce((a,x)=>a+x.a,0),pay=(u,a,t)=>u.log.push({t,a:Math.round(a)});
 const code=()=>S.codes.find(c=>c.code===S.code&&c.on),clinic=()=>code()&&C(code().clinic);
+// Sizes, packs and colours. Each option is a product of its own, with its own price and stock, and a group ties them together.
+// "one" shows the group as a single product in lists. Otherwise each option has its own card. The product page offers the choice either way.
+const raw=id=>S.groups.find(g=>g.items.some(x=>x.id==id)),opts=g=>g.items.map(x=>({...x,p:P(x.id)})).filter(x=>x.p?.on),G=id=>{const g=raw(id);return g&&opts(g).length>1?g:null};
+const sib=id=>raw(id)?.items.map(x=>x.id)||[+id],fold=(l,all)=>{const seen=new Set();return l.filter(p=>{const g=G(p.id);if(!g||!(g.one||all))return true;if(seen.has(g.id))return false;seen.add(g.id);return true})};
+const newer=(x,y)=>(y.ord||y.id)-(x.ord||x.id)||x.id-y.id;
 // Most specific rule wins: product, then category, then whole shop
 const rule=(p,c=code())=>c&&(c.rules.find(r=>r.scope==='product'&&r.target==p.id)||c.rules.find(r=>r.scope==='cat'&&r.target==p.cat)||c.rules.find(r=>r.scope==='all'));
 const base=p=>p.sale>0&&p.sale<p.price?p.sale:p.price,price=(p,c=code())=>Math.round(base(p)*(1-(rule(p,c)?.disc||0)/100));
@@ -48,24 +58,26 @@ const comm=(p,c=code())=>{const r=rule(p,c);if(!r)return 0;const s=price(p,c);re
 const split=()=>{const c=clinic(),pick=[],ship=[];for(const[id,q]of Object.entries(S.cart)){const p=P(id);if(!p?.on)continue;const k=Math.min(q,c?.stock[id]||0);if(k)pick.push({p,q:k});if(q>k)ship.push({p,q:q-k})}return{pick,ship}};
 const sum=a=>a.reduce((x,l)=>x+price(l.p)*l.q,0),cartN=()=>Object.entries(S.cart).reduce((a,[id,q])=>a+(P(id)?.on?q:0),0);
 const has=p=>p.on&&(p.stock||clinic()?.stock[p.id]);
-const alt=p=>{const c=clinic();if(!c)return;const ok=x=>x?.on&&x.id!==p.id&&(c.stock[x.id]||0)>(S.cart[x.id]||0);const f=P(p.swap);return ok(f)?f:S.products.find(x=>x.cat===p.cat&&ok(x))};
-const rates=id=>S.reviews.filter(r=>r.pid==id&&r.ok&&r.s),avg=id=>{const a=rates(id);return a.length?a.reduce((x,r)=>x+r.s,0)/a.length:0};
-const bought=(uid,pid)=>S.orders.some(o=>o.uid===uid&&o.st!=='back'&&o.lines.some(l=>l.id==pid)),canRate=(u,pid)=>!!u&&(isDoc(u)||bought(u.id,pid));
+const alt=p=>{const c=clinic();if(!c)return;const ok=x=>x?.on&&x.id!==p.id&&(c.stock[x.id]||0)>(S.cart[x.id]||0);const f=P(p.swap);return ok(f)?f:sib(p.id).map(P).find(ok)||S.products.find(x=>x.cat===p.cat&&ok(x))};
+const rates=id=>S.reviews.filter(r=>sib(id).includes(r.pid)&&r.ok&&r.s),avg=id=>{const a=rates(id);return a.length?a.reduce((x,r)=>x+r.s,0)/a.length:0};
+const bought=(uid,pid)=>S.orders.some(o=>o.uid===uid&&o.st!=='back'&&o.lines.some(l=>sib(pid).includes(l.id))),canRate=(u,pid)=>!!u&&(isDoc(u)||bought(u.id,pid));
 let tt;const toast=t=>{$('#toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)};
 
 // Addresses: #/page/value/more?filters
 const at=()=>{const[p,q='']=location.hash.replace(/^#\/?/,'').split('?'),[r='home',v='',w='']=p.split('/').filter(Boolean);return{r,v:dec(v),w:dec(w),q:new URLSearchParams(q)}};
 const go=h=>{location.hash===h?draw():location.hash=h};
-const catUrl=c=>'#/shop/'+enc(c.n);
+// Types, treatments and brands each have an address of their own. An old address keeps working after it is changed.
+const KIND={cat:'cats',treat:'treats',brand:'brands'},WAY={cats:'shop',treats:'treat',brands:'brand'},tUrl=(k,x)=>'#/'+WAY[k]+'/'+enc(x.slug),catUrl=c=>tUrl('cats',c),bySlug=(k,v)=>S[k].find(x=>x.slug===v)||S[k].find(x=>x.old.includes(v)||x.n===v),vis=k=>S[k].filter(x=>x.on);
+const uses={cats:(p,i)=>p.cat===i,brands:(p,i)=>p.brand===i,treats:(p,i)=>p.treats.includes(i)},count=(k,i)=>fold(live().filter(p=>uses[k](p,i))).length;
 const PAGES={shop:'همهٔ محصولات',articles:'مقاله‌ها',survey:'فرم انتخاب محصول',code:'کد کلینیک',account:'حساب کاربری'};
 // Where a menu item points, and the name it takes when none is written
-const link=to=>{const i=to.indexOf(':'),k=to.slice(0,i),v=to.slice(i+1),x=l=>by(l,v);if(k==='cat')return x(S.cats)&&{h:catUrl(x(S.cats)),n:x(S.cats).n};if(k==='treat')return x(S.treats)&&{h:'#/shop?treat='+v,n:x(S.treats).n};if(k==='brand')return x(S.brands)&&{h:'#/shop?brand='+v,n:x(S.brands).n};if(k==='art'){const a=x(S.arts);return a?.state==='pub'?{h:'#/a/'+enc(a.slug),n:a.t}:null}if(k==='page')return PAGES[v]&&{h:'#/'+v,n:PAGES[v]};if(k==='url')return safeUrl(v)&&{h:safeUrl(v),n:v}};
+const link=to=>{const i=to.indexOf(':'),k=to.slice(0,i),v=to.slice(i+1),x=l=>by(l,v);if(KIND[k]){const t=x(S[KIND[k]]);return t&&{h:tUrl(KIND[k],t),n:t.n,off:!t.on?'پنهان است':count(KIND[k],t.id)?'':'هنوز محصولی ندارد'}}if(k==='art'){const a=x(S.arts);return a?.state==='pub'?{h:'#/a/'+enc(a.slug),n:a.t}:null}if(k==='page')return PAGES[v]&&{h:'#/'+v,n:PAGES[v]};if(k==='url')return safeUrl(v)&&{h:safeUrl(v),n:v}};
 
 const NEED={sens:'دندان حساس',gum:'مراقبت از لثه',ortho:'ارتودنسی دارم',daily:'مراقبت روزانه',kid:'کودک'};
 // Temporary questions. The final form is still to be designed.
 const QUIZ=[['بیشتر دنبال چه هستید؟',[['sens','دندان حساس'],['gum','مراقبت از لثه'],['ortho','ارتودنسی دارم'],['daily','مراقبت روزانه']]],['این خرید برای چه کسی است؟',[['adult','بزرگسال'],['kid','کودک'],['both','هر دو']]],['درد مداوم یا خون‌ریزی طولانی لثه دارید؟',[['yes','بله'],['no','خیر']]],['بودجهٔ شما؟',[['low','تا ۱ میلیون تومان'],['any','مهم نیست']]]];
 const rec=(sv=ui.sv)=>{const[n,w,,b]=sv,want=w==='kid'?['kid']:w==='both'?[n,'kid']:[n],hit=p=>want.some(x=>p.need.includes(x)),n1={},c=clinic();
- let a=live().filter(p=>has(p)&&(hit(p)||(w!=='kid'&&p.cat===3&&p.need.includes('daily')))).sort((x,y)=>(c?!!c.stock[y.id]-!!c.stock[x.id]:0)||hit(y)-hit(x)||(b==='low'?price(x)-price(y):y.id-x.id)).filter(p=>(n1[p.cat]=(n1[p.cat]||0)+1)<=(hit(p)&&p.need[0]!=='daily'?3:1));
+ let a=live().filter(p=>has(p)&&(hit(p)||(w!=='kid'&&p.cat===6&&p.need.includes('daily')))).sort((x,y)=>(c?!!c.stock[y.id]-!!c.stock[x.id]:0)||hit(y)-hit(x)||(b==='low'?price(x)-price(y):newer(x,y))).filter((p,i,l)=>fold(l,1).includes(p)).filter(p=>(n1[p.cat]=(n1[p.cat]||0)+1)<=(hit(p)&&p.need[0]!=='daily'?3:1));
  if(b==='low'){let t=0;a=a.filter(p=>t+price(p)<=1e6&&(t+=price(p)))}return a};
 // Overview text: one paragraph per line, "# " starts a heading and "- " a list item
 const rich=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>x.startsWith('# ')?`<h3>${esc(x.slice(2).replace(/:$/,''))}</h3>`:x.startsWith('- ')?`<li>${esc(x.slice(2))}</li>`:`<p>${esc(x)}</p>`).join('').replace(/(<li>.*?<\/li>)(?!<li>)/g,'$1</ul>').replace(/(^|<\/(?:p|h3|ul)>)<li>/g,'$1<ul><li>');

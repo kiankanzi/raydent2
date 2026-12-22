@@ -18,8 +18,8 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 
 - `index.html`: page shell
 - `style.css`: design. Colours, buttons and spacing are at the top
-- `js/products.js`: the 57 products of the current shop, converted from its export: name, category, brand, price, stock, description, photos, product code
-- `js/data.js`: sample clinics, people and articles, category colours, prices and clinic rules, addresses, the temporary form questions
+- `js/products.js`: the products of the current shop, converted from its export: name, type, treatment, brand, price in toman, stock, description and photos, plus the groups of sizes and colours
+- `js/data.js`: sample clinics, people and articles, types, treatments and brands, option groups, prices and clinic rules, addresses, the temporary form questions
 - `js/media.js`: image upload, WebP conversion and responsive image tags
 - `js/stock.js`: inventory. Every stock change goes through `mv()`, which logs it and uses the batch that expires first
 - `js/shop.js`: the pages customers see, including filters, reviews and articles
@@ -32,13 +32,21 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 
 ## Products from the old shop
 
-Only what the export really contained was imported. Buying price, weight, size, discounts, ratings and doctor badges are empty, and the shop hides those parts until they are filled in. The export has category numbers but no names, so the names were worked out from the products.
+Only what the export really contained was imported. Buying price, weight, size, discounts, ratings and doctor badges are empty, and the shop hides those parts until they are filled in. Types, treatments and brands follow the owner's own list. The export only had category numbers, so products were matched to that list by number and title.
 
 Product photos still load from the old shop's file server. Upload them in the admin panel, or move them, **before the old shop is closed**. A photo that cannot be loaded is replaced by a tile with the brand name.
 
+## Sizes, packs and colours
+
+Each size is a product of its own, with its own price, stock and photos. A group ties sizes together under one name. In the admin panel (اندازه‌ها و گزینه‌ها) every group is shown either as one product or as separate products in lists, search and filters. The product page offers the choice either way.
+
+## Types, treatments and brands
+
+Each one has its own page and can be edited in full (نوع، درمان، برند): name, English name, short and long text, photo or logo, colour, address, Google texts, products, and whether it appears in the filters, the header menu and the home page. Old addresses keep working after a change. One without products stays out of the menu until it has some.
+
 ## Colours
 
-Pastel backgrounds with dark text. Lilac leads, mint supports, and each category has its own pastel, used for its circle, page band and product tiles (change it under categories in the admin panel).
+Pastel backgrounds with dark text. Lilac leads, mint supports, and each category has its own pastel, used for its circle, page band and product tiles (change it in the admin panel).
 
 Buttons:
 
