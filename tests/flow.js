@@ -1,11 +1,11 @@
 // End-to-end check of the shop flows. Run: npx playwright install chromium && node tests/flow.js
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs');
 const D=require('path').resolve(__dirname,'..');
-http.createServer((q,r)=>{const f=D+(q.url==='/'?'/index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('css')?'text/css':f.endsWith('js')?'text/javascript':f.endsWith('svg')?'image/svg+xml':'image/png'});r.end(fs.readFileSync(f))}).listen(8123);
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});await c.route(/jsdelivr/,r=>r.abort());
+http.createServer((q,r)=>{const f=D+(q.url==='/'?'/index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('html')?'text/html':f.endsWith('css')?'text/css':f.endsWith('js')?'text/javascript':f.endsWith('svg')?'image/svg+xml':f.endsWith('jpg')?'image/jpeg':f.endsWith('woff2')?'font/woff2':'image/png'});r.end(fs.readFileSync(f))}).listen(8123);
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});const away=[];c.on('request',r=>{if(!r.url().startsWith('http://localhost:8123')&&!r.url().startsWith('data:'))away.push(r.url())});
 const p=await c.newPage();p.setDefaultTimeout(4000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
 let bad=0;const ok=(n,a,e)=>{const y=JSON.stringify(a)===JSON.stringify(e);if(!y)bad++;console.log(y?'ok  ':'FAIL',n,y?'':JSON.stringify(a)+' want '+JSON.stringify(e))};
-const st=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('raydent-flow-3')));const bal=async i=>(await st()).users.find(u=>u.id===i).log.reduce((a,x)=>a+x.a,0);
+const st=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('raydent-flow-4')));const bal=async i=>(await st()).users.find(u=>u.id===i).log.reduce((a,x)=>a+x.a,0);
 const act=(a,v)=>p.click(`main [data-a="${a}"]`+(v!==undefined?`[data-v="${v}"]`:''));const as=async i=>{await p.selectOption('#demo select',String(i));await p.waitForTimeout(60)};
 const go=async h=>{await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(60)};const U='http://localhost:8123/';
 await p.goto(U);
@@ -35,5 +35,5 @@ await go('#/');await act('clear');ok('survey hidden on home',await p.locator('.a
 await act('add',2);await go('#/cart');await p.fill('[name=ad]','x');await p.click('form[data-f=pay] button');await p.waitForTimeout(80);s=await st();ok('wallet covers order',[s.orders[1].total,await bal(4),s.orders[1].comm],[145000,5000,0]);
 await as(1);await act('tab','orders');await act('refund',1002);ok('refund to wallet',[await bal(4),(await st()).products[1].stock],[150000,50]);
 await go('#/survey');for(const v of['gum','adult','yes','low'])await act('ans',v);ok('see-dentist notice',await p.getByText('اول با دندان‌پزشک').count(),1);await act('addall');ok('list in cart',Object.keys((await st()).cart).length>0,true);
-await p.setViewportSize({width:360,height:760});for(const h of['#/','#/cart','#/survey','#/account','#/admin','#/p/1','#/shop']){await go(h);const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>360){bad++;console.log('FAIL overflow',h,w)}}
-await go('#/cart');await go('#/');ok('no script errors',errs,[]);console.log(bad?bad+' FAILED':'ALL PASS');await b.close();process.exit()})().catch(e=>{console.log('STOPPED',e.message.slice(0,600));process.exit(1)});
+await p.setViewportSize({width:360,height:760});for(const h of['#/','#/cart','#/survey','#/account','#/admin','#/p/1','#/shop','#/code','#/login','#/partner']){await go(h);const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>360){bad++;console.log('FAIL overflow',h,w)}}
+await go('#/cart');await go('#/');ok('no script errors',errs,[]);ok('nothing loaded from other sites',away,[]);console.log(bad?bad+' FAILED':'ALL PASS');await b.close();process.exit()})().catch(e=>{console.log('STOPPED',e.message.slice(0,600));process.exit(1)});

@@ -17,15 +17,22 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 ## Files
 
 - `index.html`: page shell
-- `style.css`: design
+- `style.css`: design. Colours, buttons and spacing are at the top
 - `app.js`: sample data, pages, panels and pricing rules
-- `images/`: placeholders to replace with photos
+- `fonts/`: IRANYekanWeb, a commercial typeface. Its licence comes from fontiran.com and does not cover reuse by others
+- `images/`: AI-generated sample photos, to be replaced with photos of the real products
 - `tests/flow.js`: end-to-end check of the main flows (needs `npm i --no-save playwright`)
+
+## Button colours
+
+- **Orange**: adding to the cart and paying, plus the one main button in the hero
+- **Teal**: moving forward everywhere else
+- **Outline**: the alternative choice
 
 ## Replacing images
 
-Products use `images/products/<id>.svg` (square), categories use `images/categories/<1-6>.svg` (3:2) and the hero uses `images/hero.svg` (10:7). For JPG, WebP or PNG photos, change the matching path in `app.js`.
+Product photos are `images/products/<id>.jpg` (square, 800 px or larger, product centred on a plain background). The category circles reuse the first product of each category. `images/hero.jpg` and `images/clinic.jpg` are 4:3.
 
 ## Try the flows
 
-Use the role menu in the corner. Clinic codes: `NIK10` and `MEHR`. A clinic link looks like `/#/c/NIK10`.
+Use the role menu at the top of the page. Clinic codes: `NIK10` and `MEHR`. A clinic link looks like `/#/c/NIK10`.
