@@ -26,13 +26,15 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 - `js/shop.js`: the pages customers see, including filters, reviews and articles
 - `js/quiz.js`: the product finder: questions, rules, dentist notices and its screens
 - `js/home.js`: the home page and its parts
-- `js/editor.js`: article editor, HTML clean-up, SEO checks and page metadata
-- `js/admin.js`: admin and clinic panels, downloaded only by people who open them
+- `js/editor.js`: HTML clean-up, page titles, descriptions and structured data
+- `js/cms.js`: the text editor, SEO checks, photo and product windows. Downloaded only by people who write or manage
+- `js/clinic.js`: the clinic panel and its sales and money reports, and the clinic pages of the admin panel
+- `js/admin.js`: the rest of the admin panel, downloaded only by people who open it
 - `js/app.js`: header menu, page drawing and what each button and form does
 - `fonts/`: IRANYekanWeb, a commercial typeface. Its licence comes from fontiran.com and does not cover reuse by others
 - `lib/`: [Leaflet](https://leafletjs.com) (BSD-2-Clause) and Neshan's version of it (ISC), downloaded only when a map opens
 - `images/`: AI-generated photos for the hero, categories and articles
-- `tests/flow.js`: end-to-end check of the main flows (needs `npm i --no-save playwright`)
+- `tests/flow.js` and `tests/manage.js`: end-to-end checks (they need `npm i --no-save playwright` and can run at the same time). The first covers shopping, stock, products and articles. The second covers page SEO, clinics, codes, doctors and users
 - `tests/serve.js`: serves the site with the headers of `vercel.json`
 
 ## Products from the old shop
@@ -77,6 +79,21 @@ Coordinates of the cities come from [Wikidata](https://www.wikidata.org) (CC0).
 ## Home page
 
 The admin panel (صفحهٔ اصلی) edits the top of the page, changes the order, titles and visibility of every part, adds rows of products (by type, treatment, brand, need, price or by hand) and edits the questions. Best sellers, ratings and discounts appear by themselves once there is real data. Sold-out products are left out.
+
+## Products, texts and SEO
+
+- **Choosing products**: every place that needs a product opens the same window with photos, search and types. In code: `pf(name, ids)` draws the field and `pickP()` opens the window.
+- **Texts**: products, types, treatments, brands and articles share one editor, with headings, lists, links, photos and product cards. Pasted code is removed by `clean()`.
+- **SEO**: products, types, treatments, brands, articles and fixed pages each have a main keyword, Google title and description, address, sharing photo, and a switch to stay out of Google. The checks run while typing and give a score out of 100. The score is Raydent's own guide, not a Google number. Google's rules behind the checks: [starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [images](https://developers.google.com/search/docs/appearance/google-images), [links](https://developers.google.com/search/docs/crawling-indexing/links-crawlable).
+- **Photo descriptions** (alt text) are set on each photo, or in one list under عکس‌ها.
+- **Doctor analysis**: one per product, written in the product form under the name of a verified doctor. It shows in its own box, and disappears if that person is no longer a doctor.
+
+## People and clinics
+
+- Only an admin makes someone a doctor. Customers see no request form.
+- A clinic is added with its panel login and code in one form. It can be removed once it has no open orders or payouts. Its stock then goes back to Raydent and its codes are deleted.
+- Removing a user keeps their orders without a name. Their articles go to the admin or are removed too, as chosen in the window.
+- The clinic panel shows units sold online and in person, amount and share per product and month, what Raydent owes, what the clinic owes from in-person sales, payouts, stock, codes, and an Excel file (CSV).
 
 ## Colours
 

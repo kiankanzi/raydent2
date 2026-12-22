@@ -30,9 +30,3 @@ async function upload(files){const ids=[];for(const f of files){
   if(!o)throw 0;kb.push(o.size);URLS[id+':'+w]=URL.createObjectURL(o);await store('readwrite',s=>s.put(o,id+':'+w)).catch(()=>toast('عکس فقط تا بستن این صفحه می‌ماند، چون حافظهٔ مرورگر پر است.'))}
  S.media.push({id,n:f.name.replace(/\.[^.]+$/,'').slice(0,80),alt:'',w:b.width,h:b.height,ws,kb,from:f.size,type,at:Date.now()});ids.push(id)}catch{ws.forEach(w=>delete URLS[id+':'+w]);toast('تبدیل این عکس انجام نشد.')}
  b.close()}save();return ids}
-
-// Image picker. It sits outside the page, so opening it never disturbs an unfinished form.
-function pick(done){const d=document.createElement('dialog');d.className='dlg wideDlg';d.setAttribute('aria-label','انتخاب عکس');const show=()=>{d.innerHTML=`<div class="dh"><h2>انتخاب عکس</h2><button type="button" class="ico" data-x aria-label="بستن">${svg(I.x)}</button></div><label class="drop">${svg(I.img,28)}<b>افزودن عکس تازه</b><span class="mute">به‌صورت خودکار به WebP و چند اندازه تبدیل می‌شود.</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label><div class="lib">${S.media.slice().reverse().map(m=>`<button type="button" data-m="${m.id}" aria-label="${esc(m.alt||m.n)}">${img(m.id,"140px","",{name:m.n})}</button>`).join('')}</div>`;slow()};
- const end=id=>{d.close();d.remove();if(id)done(id)};show();document.body.append(d);d.showModal();
- d.addEventListener('close',()=>d.remove());d.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m)end(+m.dataset.m);else if(e.target===d||e.target.closest('[data-x]'))end()});
- d.addEventListener('change',async e=>{e.stopPropagation();const f=e.target.files;if(!f?.length)return;d.querySelector('.drop').classList.add('busy');d.querySelector('.drop b').textContent='در حال تبدیل…';const[id]=await upload(f);id?end(id):show()})}
