@@ -117,6 +117,8 @@ addEventListener('pointerdown',()=>{down=true},true);addEventListener('pointerup
 const run=(f,...a)=>{sync();if(f?.(...a)!==false){late=false;draw()}};
 document.addEventListener('click',e=>{if(!e.target.closest('.mi'))shut();const l=e.target.closest('dialog.dlg a[href]');if(l){l.closest('dialog').close();ui.dlg='';return}if(e.target.matches('dialog.dlg')&&e.target.id){ui.dlg='';return draw()}
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;run(X[b.dataset.a],b.dataset.v,b)});
+// After a menu choice the list closes, even with the mouse still on it. It opens again once the mouse has left.
+document.addEventListener('click',e=>{if(e.target.closest('.dd a'))document.body.classList.add('picked')});document.addEventListener('pointerover',e=>{if(!e.target.closest('header nav'))document.body.classList.remove('picked')});
 document.addEventListener('close',e=>{if(e.target.id&&e.target.id===ui.dlg)ui.dlg=''},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;run(F[f.dataset.f],Object.fromEntries(new FormData(f)),f.dataset.v)});
