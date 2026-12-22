@@ -18,7 +18,7 @@ const X={more:()=>{ui.lim+=24},treat:v=>{ui.treat=v},add:v=>{add(v)},less:v=>{if
  dlg:v=>{ui.dlg=v},close:()=>{ui.dlg=''},drop:(v,b)=>{const m=b.parentElement,o=!m.classList.contains('open');shut();m.classList.toggle('open',o);b.setAttribute('aria-expanded',o);return false},
  unf:v=>{const f=flt(),[k,i]=v.split(':');if(i)f[k]=f[k].filter(x=>x!==i);else f[k]=typeof f[k]==='boolean'?false:'';setF(f)},clearf:()=>{const f=flt();setF({cat:f.cat,brand:[],treat:[],sort:f.sort})},
  shot:v=>{ui.shot=+v},jump:v=>{document.getElementById(v)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return false},
- ans:v=>{ui.sv.push(v);if(ui.sv.length===QUIZ.length){ui.res=nid(S.results);S.results.push({id:ui.res,at:Date.now(),a:[...ui.sv],ph:''})}},ansback:()=>{ui.sv.pop()},svreset:()=>{ui.sv=[];ui.res=0},addall:()=>{const n=rec().filter(p=>add(p.id)).length;toast(fa(n)+' محصول به سبد اضافه شد.')},
+ ...QX,
  otpback:()=>{ui.otp=null},logout:()=>{S.me=null;go('#/')},tab:v=>go('#/admin/'+v),
  bankok:()=>place(ui.bank.ad),bankno:()=>{ui.bank=null;toast('پرداخت انجام نشد. سبد شما محفوظ است.');go('#/cart')},
  cash:v=>{const c=C(me().clinic),p=P(v),k=S.codes.find(x=>x.clinic===c.id&&x.on);if(!mv(p.id,c.id,-1,'cash'))return;c.debt+=base(p)-Math.min(base(p),k?comm(p,{...k,rules:k.rules.map(r=>({...r,disc:0}))}):0);toast('فروش حضوری ثبت شد.')},
@@ -35,7 +35,7 @@ const X={more:()=>{ui.lim+=24},treat:v=>{ui.treat=v},add:v=>{add(v)},less:v=>{if
  // Reviews: one star rating per person counts, the newest approved one
  rvok:v=>{const r=by(S.reviews,v);r.ok=!r.ok;if(r.ok&&r.s)S.reviews.forEach(x=>{if(x!==r&&x.uid===r.uid&&sib(r.pid).includes(x.pid))x.s=0});toast(r.ok?'نظر در سایت دیده می‌شود.':'نظر پنهان شد.')},rvdel:v=>{if(!confirm('این نظر حذف شود؟'))return false;S.reviews=S.reviews.filter(r=>r.id!=v)},
  resdel:v=>{if(!confirm('این پاسخ حذف شود؟'))return false;S.results=S.results.filter(r=>r.id!=v)},
- rescsv:()=>{csv('raydent-form',[['زمان','موبایل',...QUIZ.map(q=>q[0])],...S.results.map(r=>[day(r.at),r.ph,...QUIZ.map((q,i)=>q[1].find(o=>o[0]===r.a[i])?.[1])])]);return false},
+ rescsv:()=>{csv('raydent-form',[['زمان','موبایل',...QUIZ.map(q=>q.q())],...S.results.map(r=>[day(r.at),r.ph,...QUIZ.map(q=>qText(q,r.a[q.k],r.a))])]);return false},
  stockcsv:()=>{csv('raydent-stock',[['محصول','محل','سری ساخت','انقضا','تعداد','قیمت خرید'],...S.batches.map(b=>[P(b.pid)?.n,place0(b.loc),b.no,b.exp,b.q,P(b.pid)?.cost])]);return false},
  // Product form
  galadd:()=>choose(id=>{if(!ui.pe.imgs.includes(id))ui.pe.imgs.push(id)}),galdel:v=>{ui.pe.imgs.splice(v,1)},galfirst:v=>{ui.pe.imgs.unshift(...ui.pe.imgs.splice(v,1))},spadd:()=>{ui.pe.specs.push(['',''])},spdel:v=>{ui.pe.specs.splice(v,1)},
@@ -47,12 +47,12 @@ const X={more:()=>{ui.lim+=24},treat:v=>{ui.treat=v},add:v=>{add(v)},less:v=>{if
   // An old address keeps working after it changes, so links from Google do not break
   a.old=a.old.filter(x=>x!==a.slug);if(was&&old&&old!==a.slug)a.old.push(old);a.at=a.at||Date.now();a.state='pub';toast('مقاله منتشر شد.');go(aUrl(a))},
  artstate:v=>{const[id,s]=v.split(':');by(S.arts,id).state=s;toast('وضعیت مقاله: '+AST[s])},artdel:v=>{const a=by(S.arts,v);if(a.state==='pub'||!confirm('این مقاله حذف شود؟'))return false;S.arts=S.arts.filter(x=>x!==a)},
- as:v=>{S.me=+v||null;ui.otp=null;ui.pe=ui.te=null;const u=me();go(u?.role==='admin'?'#/admin':u?.role==='partner'?'#/partner':'#/')},reset:()=>{if(!confirm('همهٔ تغییرهای آزمایشی این مرورگر پاک شود؟'))return false;wipeMedia();S=seed();openStock();ui={otp:null,sv:[],res:0,treat:'',dlg:'',pe:null,te:null,shot:0,lim:24};go('#/');toast('داده‌های آزمایشی از نو ساخته شد.')}};
+ as:v=>{S.me=+v||null;ui.otp=null;ui.pe=ui.te=null;const u=me();go(u?.role==='admin'?'#/admin':u?.role==='partner'?'#/partner':'#/')},reset:()=>{if(!confirm('همهٔ تغییرهای آزمایشی این مرورگر پاک شود؟'))return false;wipeMedia();S=seed();openStock();ui={otp:null,treat:'',dlg:'',pe:null,te:null,shot:0,lim:24};go('#/');toast('داده‌های آزمایشی از نو ساخته شد.')}};
 
 const F={search:d=>go('#/shop'+(d.q.trim()?'?q='+enc(d.q.trim()):'')),code:d=>{if(setCode(d.c))go('#/')},phone:d=>{const ph=en(d.ph);if(!/^09\d{9}$/.test(ph))return toast('شماره باید ۱۱ رقم باشد و با 09 شروع شود.');ui.otp={ph,c:String(10000+Math.floor(Math.random()*90000)),n:0}},
  otp:d=>{if(en(d.c)!==ui.otp.c){if(++ui.otp.n>=5){ui.otp=null;return toast('پنج بار اشتباه شد. کد تازه بگیرید.')}return toast('کد درست نیست.')}let u=S.users.find(u=>u.ph===ui.otp.ph);if(!u)S.users.push(u={id:nid(S.users),n:'کاربر '+ui.otp.ph.slice(-4),ph:ui.otp.ph,role:'customer',log:[]});S.me=u.id;ui.otp=null;go(cartN()?'#/cart':'#/account')},
  review:(d,v)=>{const u=me(),t=d.t.trim();if(!u||!t)return;S.reviews.push({id:nid(S.reviews),pid:+v,uid:u.id,s:canRate(u,v)?Math.min(5,+d.s||0):0,t,b:bought(u.id,v),ok:false,at:Date.now(),re:''});toast('نظر شما ثبت شد و بعد از تأیید دیده می‌شود.')},reply:(d,v)=>{by(S.reviews,v).re=d.re.trim();toast('پاسخ ذخیره شد.')},
- keep:d=>{const ph=en(d.ph),r=by(S.results,ui.res);if(!/^09\d{9}$/.test(ph))return toast('شماره باید ۱۱ رقم باشد و با 09 شروع شود.');if(r)r.ph=ph},
+ keep:d=>{const ph=en(d.ph);if(!/^09\d{9}$/.test(ph))return toast('شماره باید ۱۱ رقم باشد و با 09 شروع شود.');qSave();by(S.results,S.quiz.id).ph=ph},
  top:d=>{pay(me(),+d.a,'شارژ آزمایشی')},doc:d=>{me().doc={no:d.no,ok:false}},
  pay:d=>{const{pick,ship}=split(),t=sum(pick)+sum(ship)+(ship.length?S.set.ship:0),due=t-(S.use?Math.min(bal(me()),t):0);if(!due)return place(d.ad||'');ui.bank={due,ad:d.ad||''};go('#/bank')},
  pin:d=>{const o=S.orders.find(o=>o.clinic===me().clinic&&o.pin===en(d.pin)&&o.st==='paid'&&!o.picked&&o.lines.some(l=>l.at==='c'));if(!o)return toast('سفارشی با این کد در انتظار تحویل نیست.');o.picked=true;toast('سفارش '+fa(o.id)+' تحویل شد.')},
@@ -76,7 +76,7 @@ const mkGroup=(pid,by)=>{const p=P(pid),g={id:nid(S.groups),n:p.n,by:by||'اند
 const freeSlug=(k,x,s)=>{let y=s||k+'-'+x.id,i=2;while(S[k].some(z=>z.id!==x.id&&(z.slug===y||z.old.includes(y))))y=s+'-'+i++;return y};
 const gi=e=>{const[g,id]=e.dataset.v.split(':');return by(S.groups,g).items.find(x=>x.id==id)};
 const Ch={gn:e=>{if(e.value.trim())by(S.groups,e.dataset.v).n=e.value.trim()},gby:e=>{if(e.value.trim())by(S.groups,e.dataset.v).by=e.value.trim()},gl:e=>{gi(e).l=e.value.trim()},gx:e=>{gi(e).x=e.value},flt:e=>{const f=flt(),k=e.name.replace(/^[sm]star$/,'star');if(k==='brand'||k==='treat')f[k]=e.checked?[...f[k],e.value]:f[k].filter(x=>x!==e.value);else if(k==='min'||k==='max'||k==='star')f[k]=num(e.value);else f[k]=e.checked;setF(f)},sort:e=>setF({...flt(),sort:e.value}),
- as:e=>X.as(e.value),use:e=>{S.use=e.checked},survey:e=>{S.set.survey=e.checked},role:e=>{const u=U(e.dataset.v),[r,c]=e.value.split(':');u.role=r;if(c)u.clinic=+c;else delete u.clinic},
+ as:e=>X.as(e.value),use:e=>{S.use=e.checked},survey:e=>{S.set.survey=e.checked},qin:e=>{S.quiz.off[e.dataset.v]=!e.checked},role:e=>{const u=U(e.dataset.v),[r,c]=e.value.split(':');u.role=r;if(c)u.clinic=+c;else delete u.clinic},
  min:e=>{const p=P(e.dataset.v);if(e.value==='')delete p.min;else p.min=num(e.value)},aq:e=>{const{q}=at(),b=location.hash.split('?')[0];e.value.trim()?q.set('q',e.value.trim()):q.delete('q');history.replaceState(null,'',b+(q.size?'?'+q:''))},pe:()=>{},alt:e=>{M(e.dataset.v).alt=e.value.trim()},tx:e=>{const[k,id]=e.dataset.v.split(':'),n=e.value.trim();if(!n)return;if(S[k].some(x=>x.id!=id&&norm(x.n)===norm(n)))return toast('این نام از قبل هست.');by(S[k],id).n=n},
  mn:e=>{const[l,i]=mAt(e.dataset.v);l[i].n=e.value.trim()},ml:e=>{const[l,i]=mAt(e.dataset.v);l[i].to=e.value},mu:e=>{const[l,i]=mAt(e.dataset.v);if(!safeUrl(e.value))toast('نشانی باید با https:// یا #/ شروع شود.');l[i].to='url:'+e.value.trim()},
  up:e=>{toast('در حال تبدیل عکس‌ها…');upload(e.files).then(l=>{sync();draw();if(l.length)toast(fa(l.length)+' عکس تبدیل و اضافه شد.')});return false}};
@@ -109,7 +109,7 @@ function draw(){const{r,v,w,q}=at(),u=me();
  const d=$('dialog.dlg');if(d){if(shown)d.classList.add('still');d.showModal()}else ui.dlg='';
  keep.forEach(([k,t,l])=>{const e=$(`[data-keep="${k}"]`);if(e){e.scrollTop=t;e.scrollLeft=l}});
  const tb=$('.adm .tabs'),tn=tb?.querySelector('.on');if(tn&&tb.scrollWidth>tb.clientWidth){const x=tb.getBoundingClientRect(),y=tn.getBoundingClientRect();tb.scrollLeft+=y.left+y.width/2-x.left-x.width/2}
- if(k)($(k)||(f.dataset.a==='add'&&$(`[data-a="add"][data-v="${f.dataset.v}"]`)))?.focus?.({preventScroll:true});last=location.hash.split('?')[0];save()}
+ if(k)($(k)||(f.dataset.a==='add'&&$(`[data-a="add"][data-v="${f.dataset.v}"]`)))?.focus?.({preventScroll:true});qAfter(r==='survey');last=location.hash.split('?')[0];save()}
 
 // While the pointer is down, wait with redrawing. Otherwise leaving a field to press a button would swallow the click.
 let down=false,late=false;const calm=()=>{down=false;if(late)setTimeout(()=>{if(late){late=false;sync();draw()}},0)};
@@ -127,5 +127,5 @@ document.addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;s
 let seen=location.hash;
 // Changing the size on a product page keeps the place on the page
 const pid=h=>h.match(/^#\/p\/(\d+)/)?.[1];
-addEventListener('hashchange',()=>{sync();ui.dlg='';const p=location.hash.split('?')[0]===seen.split('?')[0]||(pid(seen)&&sib(pid(seen)).includes(+pid(location.hash)));seen=location.hash;const f=()=>{draw();if(!p)scrollTo(0,0)};if(p||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return f();const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})});
+addEventListener('hashchange',()=>{sync();ui.dlg='';const p=location.hash.split('?')[0]===seen.split('?')[0]||(pid(seen)&&sib(pid(seen)).includes(+pid(location.hash)));const q=[seen,location.hash].every(h=>h.startsWith('#/survey'));seen=location.hash;const f=()=>{draw();if(!p)scrollTo(0,0)};if(p||q||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return f();const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})});
 loadMedia().then(draw);

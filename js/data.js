@@ -1,6 +1,6 @@
 'use strict';
 // Prototype only: all data lives in this browser. No SMS, payment or server.
-const KEY='raydent-flow-7',$=s=>document.querySelector(s);
+const KEY='raydent-flow-8',$=s=>document.querySelector(s);
 const fa=n=>Math.round(+n||0).toLocaleString('fa-IR'),fa1=n=>(+n||0).toLocaleString('fa-IR',{maximumFractionDigits:1}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const en=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim(),num=s=>Math.max(0,Math.round(+en(s).replace(/[^\d.]/g,'')||0));
 const norm=s=>String(s??'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\s]+/g,' ').trim().toLowerCase();
@@ -16,11 +16,17 @@ const safeUrl=u=>{u=String(u??'').trim();return/^(https?:\/\/|#\/|\/(?!\/)|mailt
 // Every category has its own pastel. A new category takes the next one, and the admin can change it.
 const TINT=['#ffe3d0','#d2f1e4','#e0f2d4','#d6ecfa','#fdf0c2','#fddfe4','#e8e1fb','#cfeff0'],tone=x=>TINT[(x?.c||0)%TINT.length],tint=id=>tone(by(S.cats,id));
 // A type, brand or treatment, with everything the admin can define about it
-const term=(n,i,o={})=>({id:i+1,n,en:'',d:'',over:'',img:0,c:i%TINT.length,on:true,home:true,slug:slugify(n),old:[],st:'',sd:'',...o});
+const term=(n,i,o={})=>({id:i+1,n,en:'',d:'',over:'',img:0,c:i%TINT.length,on:true,home:true,slug:slugify(n),old:[],st:'',sd:'',slot:'',...o});
+// Which answers of the product finder lead to which product. Taken only from the titles, treatments and descriptions of the old shop.
+// Left out on purpose: medicines (chlorhexidine, weekly fluoride), medium brushes, and products whose title and description disagree.
+const FITS={28:'daily soft gum',32:'soft white',45:'soft white',3:'daily soft',58:'daily soft',59:'daily soft',60:'daily soft',27:'ortho',25:'implant',29:'implant',26:'kid6 soft',30:'kid6 soft',33:'kid3 soft',5:'kid3 soft',6:'kid3 soft',7:'kid3 soft',
+40:'daily sens',18:'sens',23:'sens white',24:'gum',19:'gum sens',21:'gum breath',22:'white',48:'white',50:'white',17:'white',49:'daily',38:'breath',41:'breath',
+2:'daily',8:'daily',9:'daily',13:'daily',34:'daily',52:'daily',53:'daily',14:'daily',36:'daily ortho',46:'daily implant ortho',47:'daily implant ortho',51:'daily implant ortho',11:'implant'};
+const blankQuiz=()=>({a:{},alt:{},off:{},id:0,got:[]});
 // Clinics, people, codes and articles are still samples. Products come from js/products.js.
 const seed=()=>{const D=864e5,now=Date.now(),B='<p>',E='</p>';return{me:null,code:null,cart:{},use:true,n:1001,
-set:{survey:true,ship:45000,low:0,bt:'محصول مناسب خودتان را پیدا کنید',bd:'به چند پرسش کوتاه جواب بدهید و فهرست پیشنهادی بگیرید.',bb:'تکمیل فرم'},
-cats:CATS.map((n,i)=>term(n,i,{img:[5,4,1,14,2,3,8,7][i],c:[4,3,0,5,1,2,7,6][i]})),
+set:{survey:true,ship:45000,low:0,bt:'محصول مناسب خودتان را پیدا کنید',bd:'حداکثر ۶ پرسش کوتاه. بعد برای هر مرحله از مراقبت روزانه یک محصول پیشنهاد می‌دهیم.',bb:'پیدا کردن محصول من'},
+cats:CATS.map((n,i)=>term(n,i,{img:[5,4,1,14,2,3,8,7][i],c:[4,3,0,5,1,2,7,6][i],slot:['between','rinse','brush','brush','paste','between','between',''][i]})),
 // The last four brands have products but are not in the owner's own list, so they are in the filters only
 brands:BRANDS.map((n,i)=>term(n,i,{home:i<16})),
 treats:TREATS.map((n,i)=>term(n,i,{img:[6,13,0,0,0,0][i],c:[5,3,1,6,4,0][i]})),
@@ -30,16 +36,16 @@ media:[...[['brush','مسواک',[160,320,640]],['paste','خمیر دندان'],
 {id:14,n:'نوع محصول، مسواک برقی',alt:'',w:640,h:640,ws:[160,320],src:'images/cat/electric'},
 ...PHOTOS.map((u,i)=>({id:101+i,n:REAL.find(p=>p.imgs.includes(101+i))?.n||'',alt:'',url:OLD+u}))],
 // Fields the old shop did not have start empty: buying price, discount, doctor, weight and size, related products, Google texts
-products:REAL.map(p=>({...structuredClone(p),sale:0,cost:0,need:[...(p.treats.includes(6)?['sens']:[]),...(p.treats.includes(3)?['gum']:[]),...(p.treats.includes(2)?['ortho']:[]),...(p.treats.includes(1)?['kid']:[]),...([2,3,5,6].includes(p.cat)&&!p.treats.length?['daily']:[])],doc:0,rel:[],st:'',sd:'',on:true,swap:0})),
+products:REAL.map(p=>({...structuredClone(p),sale:0,cost:0,need:FITS[p.id]?.split(' ')||[],doc:0,rel:[],st:'',sd:'',on:true,swap:0})),
 clinics:[{id:1,n:'کلینیک نیک',stock:{35:4,34:5,29:5,57:6,27:4},debt:0},{id:2,n:'کلینیک مهر',stock:{33:5,26:4},debt:0}],
 codes:[{code:'NIK10',clinic:1,on:true,rules:[{scope:'all',target:'',disc:10,type:'sale',share:10},{scope:'cat',target:2,disc:5,type:'sale',share:8}]},{code:'MEHR',clinic:2,on:true,rules:[{scope:'all',target:'',disc:0,type:'sale',share:5}]}],
 users:[{id:1,n:'مدیر رایدنت',ph:'09120000001',role:'admin',log:[]},{id:2,n:'مسئول کلینیک نیک',ph:'09120000002',role:'partner',clinic:1,log:[]},{id:3,n:'دکتر آزمایشی',ph:'09120000003',role:'customer',doc:{no:'00000',ok:false},log:[]},{id:4,n:'مشتری آزمایشی',ph:'09120000004',role:'customer',log:[{t:'شارژ اولیهٔ آزمایشی',a:200000}]},{id:5,n:'دکتر نمونه',ph:'09120000005',role:'customer',doc:{no:'11111',ok:true},log:[]}],
-orders:[],payouts:[],results:[],
+orders:[],payouts:[],results:[],quiz:blankQuiz(),qstat:{},
 reviews:[],
 menu:[{n:'',to:'page:shop',on:true,kids:[]},{n:'بر اساس نوع',to:'none:',on:true,kids:[1,2,3,4,5,6,7].map(i=>({n:'',to:'cat:'+i,on:true}))},{n:'بر اساس درمان',to:'none:',on:true,kids:TREATS.map((_,i)=>({n:'',to:'treat:'+(i+1),on:true}))},{n:'بر اساس برند',to:'none:',on:true,kids:BRANDS.slice(0,16).map((_,i)=>({n:'',to:'brand:'+(i+1),on:true}))},{n:'',to:'cat:8',on:true,kids:[]},{n:'مقاله‌ها',to:'page:articles',on:true,kids:[]}],
 arts:[{t:'نخ دندان یا مسواک بین‌دندانی؟',ex:'هر دو برای تمیز کردن فاصلهٔ بین دندان‌ها هستند. اندازهٔ فاصله مشخص می‌کند کدام راحت‌تر است.',cover:12,by:5,kw:'مسواک بین‌دندانی',treats:[2,3],prods:[13,14],body:B+'مسواک معمولی به سطح بین دندان‌ها خوب نمی‌رسد. برای این قسمت نخ دندان یا مسواک بین‌دندانی لازم است.'+E+'<h2>چه زمانی نخ دندان؟</h2>'+B+'وقتی دندان‌ها نزدیک به هم هستند، نخ دندان راحت‌تر عبور می‌کند.'+E+'<h2>چه زمانی مسواک بین‌دندانی؟</h2>'+B+'وقتی فاصلهٔ بین دندان‌ها بیشتر است یا سیم ارتودنسی دارید، مسواک بین‌دندانی گزینهٔ راحت‌تری است. اندازهٔ مناسب را از دندان‌پزشک بپرسید.'+E+'<div data-p="14"></div>'},{t:'مراقبت از دندان‌ها در دورهٔ ارتودنسی',ex:'چند عادت ساده برای تمیز نگه داشتن اطراف براکت و سیم.',cover:13,by:5,kw:'ارتودنسی',treats:[2],prods:[27,14],body:B+'در دورهٔ ارتودنسی، غذا بیشتر اطراف براکت و سیم می‌ماند و تمیز کردن آن زمان بیشتری می‌خواهد.'+E+'<h2>بعد از هر وعده</h2><ul><li>دهان را با آب بشویید.</li><li>بالا و پایین براکت‌ها را مسواک بزنید.</li><li>زیر سیم را با مسواک بین‌دندانی تمیز کنید.</li></ul><h2>چه زمانی با ارتودنتیست تماس بگیرید؟</h2>'+B+'اگر براکت جدا شد یا سیم لثه را زخم کرد، منتظر نوبت بعدی نمانید.'+E},{t:'چه زمانی مسواک را عوض کنیم؟',ex:'نشانه‌های ساده‌ای که می‌گویند وقت خرید مسواک تازه رسیده است.',cover:1,by:5,kw:'مسواک',treats:[],prods:[35,45],body:B+'مسواک را معمولاً هر سه تا چهار ماه عوض می‌کنند. اگر موها زودتر باز یا خم شدند، منتظر این زمان نمانید.'+E+'<h2>نشانه‌های تعویض</h2><ul><li>موها به بیرون خم شده‌اند.</li><li>رنگ یا بوی مسواک تغییر کرده است.</li></ul><h2>نگهداری مسواک</h2>'+B+'بعد از هر بار استفاده آن را بشویید و ایستاده نگه دارید تا خشک شود.'+E}].map((a,i)=>({id:i+1,...a,slug:slugify(a.t),st:'',sd:a.ex,rev:0,noindex:false,state:'pub',at:now-(i+3)*D,up:now-(i+3)*D,old:[]}))}};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch{S=seed()}
-let ui={otp:null,sv:[],res:0,treat:'',dlg:'',pe:null,te:null,shot:0,lim:24};
+let ui={otp:null,treat:'',dlg:'',pe:null,te:null,shot:0,lim:24};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('حافظهٔ مرورگر پر است. تغییر آخر ذخیره نشد.')}};
 const by=(l,id)=>l.find(x=>x.id==id),nid=l=>Math.max(0,...l.map(x=>x.id))+1;
 const P=id=>by(S.products,id),U=id=>by(S.users,id),C=id=>by(S.clinics,id),me=()=>U(S.me),live=()=>S.products.filter(p=>p.on);
@@ -73,12 +79,6 @@ const PAGES={shop:'همهٔ محصولات',articles:'مقاله‌ها',survey:
 // Where a menu item points, and the name it takes when none is written
 const link=to=>{const i=to.indexOf(':'),k=to.slice(0,i),v=to.slice(i+1),x=l=>by(l,v);if(KIND[k]){const t=x(S[KIND[k]]);return t&&{h:tUrl(KIND[k],t),n:t.n,off:!t.on?'پنهان است':count(KIND[k],t.id)?'':'هنوز محصولی ندارد'}}if(k==='art'){const a=x(S.arts);return a?.state==='pub'?{h:'#/a/'+enc(a.slug),n:a.t}:null}if(k==='page')return PAGES[v]&&{h:'#/'+v,n:PAGES[v]};if(k==='url')return safeUrl(v)&&{h:safeUrl(v),n:v}};
 
-const NEED={sens:'دندان حساس',gum:'مراقبت از لثه',ortho:'ارتودنسی دارم',daily:'مراقبت روزانه',kid:'کودک'};
-// Temporary questions. The final form is still to be designed.
-const QUIZ=[['بیشتر دنبال چه هستید؟',[['sens','دندان حساس'],['gum','مراقبت از لثه'],['ortho','ارتودنسی دارم'],['daily','مراقبت روزانه']]],['این خرید برای چه کسی است؟',[['adult','بزرگسال'],['kid','کودک'],['both','هر دو']]],['درد مداوم یا خون‌ریزی طولانی لثه دارید؟',[['yes','بله'],['no','خیر']]],['بودجهٔ شما؟',[['low','تا ۱ میلیون تومان'],['any','مهم نیست']]]];
-const rec=(sv=ui.sv)=>{const[n,w,,b]=sv,want=w==='kid'?['kid']:w==='both'?[n,'kid']:[n],hit=p=>want.some(x=>p.need.includes(x)),n1={},c=clinic();
- let a=live().filter(p=>has(p)&&(hit(p)||(w!=='kid'&&p.cat===6&&p.need.includes('daily')))).sort((x,y)=>(c?!!c.stock[y.id]-!!c.stock[x.id]:0)||hit(y)-hit(x)||(b==='low'?price(x)-price(y):newer(x,y))).filter((p,i,l)=>fold(l,1).includes(p)).filter(p=>(n1[p.cat]=(n1[p.cat]||0)+1)<=(hit(p)&&p.need[0]!=='daily'?3:1));
- if(b==='low'){let t=0;a=a.filter(p=>t+price(p)<=1e6&&(t+=price(p)))}return a};
 // Overview text: one paragraph per line, "# " starts a heading and "- " a list item
 const rich=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>x.startsWith('# ')?`<h3>${esc(x.slice(2).replace(/:$/,''))}</h3>`:x.startsWith('- ')?`<li>${esc(x.slice(2))}</li>`:`<p>${esc(x)}</p>`).join('').replace(/(<li>.*?<\/li>)(?!<li>)/g,'$1</ul>').replace(/(^|<\/(?:p|h3|ul)>)<li>/g,'$1<ul><li>');
 const plain=t=>String(t||'').split(/\n+/).filter(x=>x&&!x.startsWith('# ')).map(x=>x.replace(/^- /,'')).join(' ');

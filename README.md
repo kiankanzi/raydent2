@@ -19,10 +19,11 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 - `index.html`: page shell
 - `style.css`: design. Colours, buttons and spacing are at the top
 - `js/products.js`: the products of the current shop, converted from its export: name, type, treatment, brand, price in toman, stock, description and photos, plus the groups of sizes and colours
-- `js/data.js`: sample clinics, people and articles, types, treatments and brands, option groups, prices and clinic rules, addresses, the temporary form questions
+- `js/data.js`: sample clinics, people and articles, types, treatments and brands, option groups, prices and clinic rules, addresses, and which answers of the product finder lead to which product (`FITS`)
 - `js/media.js`: image upload, WebP conversion and responsive image tags
 - `js/stock.js`: inventory. Every stock change goes through `mv()`, which logs it and uses the batch that expires first
 - `js/shop.js`: the pages customers see, including filters, reviews and articles
+- `js/quiz.js`: the product finder: questions, rules, dentist notices and its screens
 - `js/editor.js`: article editor, HTML clean-up, SEO checks and page metadata
 - `js/admin.js`: admin and clinic panels
 - `js/app.js`: header menu, page drawing and what each button and form does
@@ -43,6 +44,15 @@ Each size is a product of its own, with its own price, stock and photos. A group
 ## Types, treatments and brands
 
 Each one has its own page and can be edited in full (نوع، درمان، برند): name, English name, short and long text, photo or logo, colour, address, Google texts, products, and whether it appears in the filters, the header menu and the home page. Old addresses keep working after a change. One without products stays out of the menu until it has some.
+
+## Product finder
+
+At most six questions, one per screen, with one tap each. A question is only asked if its answer changes the result: a child gets other questions than an adult. The result is a routine with one product per step (brush, toothpaste, between the teeth, mouthwash), a reason for each, and a total that stays inside the chosen budget. Visitors can swap or leave out a product and change any answer. Leaving a phone number is optional and comes last.
+
+- **Which product fits which answer** is set per product (پیشنهاد در فرم). It was filled in only from titles, treatments and descriptions. Chlorhexidine and weekly fluoride rinses, medium brushes and products with conflicting descriptions are left out.
+- **Which step a type belongs to** is set per type (نوع، درمان، برند).
+- The notices to see a dentist follow the NHS pages on [toothache](https://www.nhs.uk/symptoms/toothache/), [gum disease](https://www.nhs.uk/conditions/gum-disease/), [mouth ulcers](https://www.nhs.uk/conditions/mouth-ulcers/) and [children's teeth](https://www.nhs.uk/live-well/healthy-teeth-and-gums/taking-care-of-childrens-teeth/). Soft bristles and "the best tool is the one you use every day" follow the [ADA](https://www.ada.org/resources/ada-library/oral-health-topics/home-care).
+- **A dentist must approve the rules and texts before the real shop opens.**
 
 ## Colours
 
