@@ -18,7 +18,8 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 
 - `index.html`: page shell
 - `style.css`: design. Colours, buttons and spacing are at the top
-- `js/data.js`: sample data, prices and clinic rules, addresses, the temporary form questions
+- `js/products.js`: the 57 products of the current shop, converted from its export: name, category, brand, price, stock, description, photos, product code
+- `js/data.js`: sample clinics, people and articles, category colours, prices and clinic rules, addresses, the temporary form questions
 - `js/media.js`: image upload, WebP conversion and responsive image tags
 - `js/stock.js`: inventory. Every stock change goes through `mv()`, which logs it and uses the batch that expires first
 - `js/shop.js`: the pages customers see, including filters, reviews and articles
@@ -26,18 +27,28 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 - `js/admin.js`: admin and clinic panels
 - `js/app.js`: header menu, page drawing and what each button and form does
 - `fonts/`: IRANYekanWeb, a commercial typeface. Its licence comes from fontiran.com and does not cover reuse by others
-- `images/`: AI-generated sample photos, to be replaced with photos of the real products
+- `images/`: AI-generated photos for the hero, categories and articles
 - `tests/flow.js`: end-to-end check of the main flows (needs `npm i --no-save playwright`)
 
-## Button colours
+## Products from the old shop
 
-- **Orange**: adding to the cart and paying, plus the one main button in the hero
+Only what the export really contained was imported. Buying price, weight, size, discounts, ratings and doctor badges are empty, and the shop hides those parts until they are filled in. The export has category numbers but no names, so the names were worked out from the products.
+
+Product photos still load from the old shop's file server. Upload them in the admin panel, or move them, **before the old shop is closed**. A photo that cannot be loaded is replaced by a tile with the brand name.
+
+## Colours
+
+Pastel backgrounds with dark text. Lilac leads, mint supports, and each category has its own pastel, used for its circle, page band and product tiles (change it under categories in the admin panel).
+
+Buttons:
+
+- **Apricot**: adding to the cart and paying, plus the one main button in the hero
 - **Teal**: moving forward everywhere else
 - **Outline**: the alternative choice
 
 ## Images
 
-Upload photos in the admin panel. Each one is converted to WebP in the browser at up to five widths (320 to 1920 px), and visitors download only the size their screen needs. The sample photos in `images/` were prepared the same way.
+Upload photos in the admin panel. Each one is converted to WebP in the browser at up to five widths (320 to 1920 px), and visitors download only the size their screen needs. The photos in `images/` were prepared the same way.
 
 ## What the prototype cannot show
 
