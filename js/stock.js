@@ -1,7 +1,7 @@
 'use strict';
 // The only place that changes stock. loc 0 is Raydent, any other number is a clinic.
 // Each change is logged, and the batch that expires first leaves first.
-const SOON=90,WHY={in:'ورود کالا',count:'اصلاح شمارش',waste:'ضایعات',sale:'فروش آنلاین',cash:'فروش حضوری',back:'مرجوعی',move:'انتقال'};
+const SOON=90,WHY={in:'ورود کالا',count:'اصلاح شمارش',waste:'ضایعات',sale:'فروش آنلاین',cash:'فروش حضوری',back:'مرجوعی',free:'آزاد شدن رزرو',move:'انتقال'};
 const held=(pid,loc)=>loc?C(loc)?.stock[pid]||0:P(pid)?.stock||0,place0=loc=>loc?cName(loc):'رایدنت';
 const lots=(pid,loc)=>S.batches.filter(b=>b.pid==pid&&b.q>0&&(loc===undefined||b.loc==loc)).sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1);
 const daysTo=e=>e?Math.ceil((new Date(e+'T00:00')-Date.now())/864e5):Infinity,soon=b=>daysTo(b.exp)<=SOON,isLow=p=>p.on&&p.stock<=(p.min??S.set.low);

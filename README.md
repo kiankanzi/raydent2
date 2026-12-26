@@ -23,6 +23,8 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 - `js/media.js`: image upload, WebP conversion and responsive image tags
 - `js/ship.js`: cities, distances, shipping prices, the address window and the maps
 - `js/stock.js`: inventory. Every stock change goes through `mv()`, which logs it and uses the batch that expires first
+- `js/search.js`: search and the suggestions under the search field
+- `js/orders.js`: orders, the state of each item in a clinic order, requests to Raydent, shares and refunds
 - `js/shop.js`: the pages customers see, including filters, reviews and articles
 - `js/quiz.js`: the product finder: questions, rules, dentist notices and its screens
 - `js/home.js`: the home page and its parts
@@ -34,7 +36,11 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 - `fonts/`: IRANYekanWeb, a commercial typeface. Its licence comes from fontiran.com and does not cover reuse by others
 - `lib/`: [Leaflet](https://leafletjs.com) (BSD-2-Clause) and Neshan's version of it (ISC), downloaded only when a map opens
 - `images/`: AI-generated photos for the hero, categories and articles
-- `tests/flow.js` and `tests/manage.js`: end-to-end checks (they need `npm i --no-save playwright` and can run at the same time). The first covers shopping, stock, products and articles. The second covers page SEO, clinics, codes, doctors and users
+- `tests/`: end-to-end checks (they need `npm i --no-save playwright` and can run at the same time)
+  - `flow.js`: shopping, filters, the product finder and reviews
+  - `orders.js`: product codes, search and clinic orders
+  - `panel.js`: shipping, home page, menus, products, stock and articles in the admin panel
+  - `manage.js`: page SEO, clinics, codes, doctors and users
 - `tests/serve.js`: serves the site with the headers of `vercel.json`
 
 ## Products from the old shop
@@ -42,6 +48,14 @@ On Vercel, import the repository with the framework preset **Other**, no build c
 Only what the export really contained was imported. Buying price, weight, size, discounts, ratings and doctor badges are empty, and the shop hides those parts until they are filled in. Types, treatments and brands follow the owner's own list. The export only had category numbers, so products were matched to that list by number and title.
 
 Product photos still load from the old shop's file server. Upload them in the admin panel, or move them, **before the old shop is closed**. A photo that cannot be loaded is replaced by a tile with the brand name.
+
+## Product codes and search
+
+Every product has the five-digit code of the old shop. Customers see it in the product's information, not in its name. The barcode is shown in the admin panel only. Both are edited in the product form, where the next free code of a type can be filled in. A code belongs to one product. Colours of the same product may share it.
+
+Search looks at the code, the barcode, the name, the brand, the type, the treatment and the details, with Persian or English letters and digits. Every word has to match. If nothing matches, small typing mistakes and a forgotten keyboard language (`ls,h;` for «مسواک») are put right, and the page says so. Other spellings of a brand, type or treatment are kept in its own form (نوع، درمان، برند). The admin panel and the product window use the same search.
+
+In this prototype the barcodes are part of the public script. In the real shop they must stay on the server.
 
 ## Sizes, packs and colours
 
@@ -94,6 +108,31 @@ The admin panel (صفحهٔ اصلی) edits the top of the page, changes the ord
 - A clinic is added with its panel login and code in one form. It can be removed once it has no open orders or payouts. Its stock then goes back to Raydent and its codes are deleted.
 - Removing a user keeps their orders without a name. Their articles go to the admin or are removed too, as chosen in the window.
 - The clinic panel shows units sold online and in person, amount and share per product and month, what Raydent owes, what the clinic owes from in-person sales, payouts, stock, codes, and an Excel file (CSV).
+
+## Orders with a clinic code
+
+With a clinic code active the whole shop stays open. What that clinic has comes first, and its discount applies to every product. At checkout the cart is compared with the clinic's stock. For an item it does not have, up to three similar items from the clinic are suggested: the admin's own choice first, then another size, then the closest product of the same type. Items for children, orthodontic wires or implants are never offered for one another. The customer can also keep the item and collect it later. Everything is paid at once and handed over in the clinic. For delivery at home the customer removes the code.
+
+Each item has its own state (`line.s`):
+
+| State | Meaning |
+| --- | --- |
+| `ok` | set aside in the clinic, the patient can collect it |
+| `wait` | the clinic does not have it. It is reserved at Raydent if there is stock |
+| `req` | the clinic asked Raydent for it |
+| `sent` | Raydent sent it |
+| `got` | handed over |
+| `back` | refunded to the wallet |
+
+- The patient's five-digit code opens the order in the clinic panel. The clinic marks each item as delivered or pending, also for part of a quantity. The code changes after every visit.
+- Marking a ready item as pending means the clinic does not have it, so its count is corrected and the correction appears in the stock history.
+- A pending item is asked for with one button, or Raydent sends it without a request. If the clinic gets it another way, it can use its own stock.
+- When an item is ready, the patient gets a text message (shown on the order in this prototype).
+- The clinic sees the patient's name and mobile number only while the order is open.
+- The clinic's share is paid per delivered item, so one order can lead to several payments.
+- The admin can refund any part of an order that has not been settled.
+
+In the real shop the server must check the delivery code and limit wrong attempts.
 
 ## Colours
 
